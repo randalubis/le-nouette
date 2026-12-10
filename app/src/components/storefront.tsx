@@ -215,9 +215,9 @@ export function Storefront({ storeStatus, calendar }: { storeStatus: State["stor
             <div className={styles.soldOutLayer}>
               <section className={`${styles.soldOut} fade-up`} role="dialog" aria-labelledby="sold-out-title">
                 <div className={styles.soldOutPhoto}>
-                  <Image src="/le-nouette/hero.png" alt="" fill quality={60} sizes="(max-width: 560px) 100vw, 560px" />
+                  <div className={styles.soldOutImg}><Image src="/le-nouette/hero.png" alt="" fill quality={60} sizes="(max-width: 560px) 100vw, 560px" /></div>
                   <div className={styles.soldOutShade} />
-                  <span className={styles.soldOutStamp} aria-hidden="true">{t("soldOutStamp")}</span>
+                  <Image className={styles.soldOutStamp} src="/le-nouette/stamp.png" alt="" width={132} height={132} />
                   <div className={styles.soldOutHead}>
                     <p>{t("eyebrow")}</p>
                     <h2 id="sold-out-title" className="display">{t("soldOutTitle")}</h2>
