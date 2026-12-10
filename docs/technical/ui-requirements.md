@@ -143,17 +143,21 @@ Delivery tracking timeline (0.16.0): delivery orders show an ordered four-step l
 
 - The popup is not closable. It has no close control, and Esc does nothing.
 - It sits in a fixed layer below the sticky header (`.soldOutLayer`, z-index 15; the header is z-index 20), so the Lacak button and the ID/EN switch stay usable.
-- The dialog (`.soldOut`) is at least 50dvh tall and at most 520px wide.
-- It shows the hero photo (`/le-nouette/hero.png`) on top, then a title and body in the customer's current locale. The copy lives in `i18n.ts` as `soldOutTitle` and `soldOutBody` in both locales, and the popup reads it through `t()`. `pausedTitle` and `pausedSub` were removed from both dictionaries.
+- The card (`.soldOut`) is dark wine (`var(--wine-deep)`) with cream text. It is at least 50dvh tall and at most 520px wide.
+- The hero photo (`/le-nouette/hero.png`) fills the top under a wine-deep gradient shade (`.soldOutShade`). The eyebrow and the title sit over the photo, as on the page hero. The body text sits below the photo.
+- The copy lives in `i18n.ts` in both locales as `soldOutTitle`, `soldOutBody`, `soldOutStamp`, `soldOutNotify` and `waNotifyMessage`. The popup reads it through `t()`. `pausedTitle` and `pausedSub` were removed from both dictionaries.
+- A tilted (-6deg) stamp sits on the photo's top-right corner: "Habis" in ID, "Sold out" in EN (`soldOutStamp`). It is `aria-hidden`.
   - ID: "Yah, stoknya sudah habis!" / "Terima kasih atas antusiasmenya. Nantikan batch berikutnya, ya. Jangan sampai ketinggalan!"
   - EN: "Oops, we're sold out!" / "Thank you for the amazing support. Stay tuned for our next batch. Don't miss out!"
 - The locale comes from the header ID/EN switch. Switching language while the popup is open swaps the text live, and the switch stays usable.
+- Below the body, a WhatsApp button (`.soldOutCta`) opens `wa.me` with a prefilled message, so the customer can ask to be told about the next batch. The label comes from `soldOutNotify` and the prefilled text from `waNotifyMessage`. The number comes from `NEXT_PUBLIC_WHATSAPP_NUMBER`. The button is hidden when that variable is unset. Nothing goes to the backend and nothing is stored. The module-level `waLink` helper in `storefront.tsx` is shared with order tracking.
+- Motion runs only under `prefers-reduced-motion: no-preference`: the card fades up on entry, the photo zooms slowly over 14 seconds, and the stamp pops in. Reduced-motion users get the static layout.
 - The shop content is `inert` while paused. The server still rejects new orders (see [acceptance-tests](./acceptance-tests.md) item 8).
 - Only the shop step shows the popup. Tracking, details and success are unaffected.
 - The "open for orders" promise line is hidden while paused.
 - While paused, the page calls `router.refresh()` every 30 seconds (`REOPEN_POLL_MS`). Each refresh re-renders the server page, so it also reads the database. When the founder reopens the store, the popup disappears on the next refresh, measured at about 30 seconds. This store-status refresh is separate from the order tracking rule in §13.4, which has no polling.
 
-Layout check (0.27.0): the popup is 50% of viewport height at 390px and 1440px, in ID and EN.
+Layout check (0.27.0): the popup is 50% of viewport height at 390px and 1440px. At 320x568 it is 61%, because the CTA label wraps. No clipping or overflow at 320px, 390px or 1440px, in light and dark, in ID and EN.
 
 ## Founder OS theme (0.17.0)
 

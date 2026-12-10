@@ -23,13 +23,25 @@
 .promise strong { font-size: 14px; }
 .promise span { display: inline-flex; align-items: center; gap: 5px; }
 .productPaused .productVisual { opacity: .7; filter: grayscale(.6); }
-.soldOutLayer { position: fixed; inset: 68px 0 0; z-index: 15; display: grid; place-items: center; padding: 16px; background: rgba(20,5,7,.55); backdrop-filter: blur(3px); }
-.soldOut { width: 100%; max-width: 520px; min-height: 50dvh; max-height: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: 0 24px 70px rgba(20,5,7,.35); }
-.soldOutPhoto { position: relative; flex: 1 0 120px; background: var(--sunken); }
+.soldOutLayer { position: fixed; inset: 68px 0 0; z-index: 15; display: grid; place-items: center; padding: 16px; background: rgba(20,5,7,.6); backdrop-filter: blur(3px); }
+.soldOut { width: 100%; max-width: 520px; min-height: 50dvh; max-height: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--wine-deep); color: #fffaf2; border: 1px solid rgba(255,250,242,.18); border-radius: var(--radius-card); box-shadow: 0 24px 70px rgba(20,5,7,.45); }
+.soldOutPhoto { position: relative; flex: 1 0 170px; overflow: hidden; }
 .soldOutPhoto img { object-fit: cover; object-position: 47% 43%; }
-.soldOutBody { overflow-y: auto; padding: 20px 22px 24px; }
-.soldOutBody h2 { margin: 0 0 8px; color: var(--wine-text); font-size: 28px; line-height: 1.1; letter-spacing: -.02em; }
-.soldOutBody p { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.5; }
+.soldOutShade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(77,11,19,0) 25%, rgba(77,11,19,.6) 60%, var(--wine-deep) 100%); }
+.soldOutHead { position: absolute; inset: auto 22px 14px; }
+.soldOutHead p { margin: 0 0 8px; text-transform: uppercase; font-size: 12px; letter-spacing: .18em; }
+.soldOutHead h2 { margin: 0; font-size: clamp(30px, 8vw, 40px); line-height: 1; letter-spacing: -.03em; }
+.soldOutStamp { position: absolute; top: 16px; right: 16px; padding: 6px 14px; border: 2px solid #fffaf2; border-radius: 8px; background: var(--wine); color: #fffaf2; font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; transform: rotate(-6deg); }
+.soldOutBody { padding: 4px 22px 22px; display: grid; gap: 16px; overflow-y: auto; }
+.soldOutBody p { margin: 0; font-size: 15px; line-height: 1.5; }
+.soldOutCta { background: #fffaf2; color: var(--wine-deep); white-space: normal; text-align: center; padding-block: 10px; }
+.soldOutCta:hover { background: var(--wine-soft); }
+@media (prefers-reduced-motion: no-preference) {
+  .soldOutPhoto img { animation: soldOutZoom 14s ease-out both; }
+  .soldOutStamp { animation: soldOutStamp .5s .35s cubic-bezier(.16,1,.3,1) both; }
+  @keyframes soldOutZoom { from { transform: scale(1); } to { transform: scale(1.1); } }
+  @keyframes soldOutStamp { from { opacity: 0; transform: rotate(-6deg) scale(1.7); } to { opacity: 1; transform: rotate(-6deg) scale(1); } }
+}
 .catalog > h2 { font-size: 31px; letter-spacing: -.025em; margin: 0 0 18px; }
 .product { position: relative; display: grid; grid-template-columns: 118px 1fr; gap: 18px; min-height: 190px; padding: 16px; margin-bottom: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: 0 12px 30px rgba(87,38,36,.06); }
 .productVisual { position: relative; overflow: hidden; border-radius: 14px; background: var(--sunken); }

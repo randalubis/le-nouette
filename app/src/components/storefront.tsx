@@ -22,6 +22,7 @@ type Placed = CustomerOrderView & { publicToken: string };
 const waNumber = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
 type Option = { id: Fulfillment; title: Key; sub: Key; icon: Icon };
 
+const waLink = (text: string) => `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
 const whatsappRe = /^(\+62|62|0)8[0-9 \-]{7,14}$/;
 const productImage: Record<ProductId, string> = { milieu: "/le-nouette/milieu.png", grande: "/le-nouette/grande.png" };
 
@@ -212,13 +213,19 @@ export function Storefront({ storeStatus, calendar }: { storeStatus: State["stor
           </div>
           {paused && (
             <div className={styles.soldOutLayer}>
-              <section className={styles.soldOut} role="dialog" aria-labelledby="sold-out-title">
+              <section className={`${styles.soldOut} fade-up`} role="dialog" aria-labelledby="sold-out-title">
                 <div className={styles.soldOutPhoto}>
                   <Image src="/le-nouette/hero.png" alt="" fill quality={60} sizes="(max-width: 560px) 100vw, 560px" />
+                  <div className={styles.soldOutShade} />
+                  <span className={styles.soldOutStamp} aria-hidden="true">{t("soldOutStamp")}</span>
+                  <div className={styles.soldOutHead}>
+                    <p>{t("eyebrow")}</p>
+                    <h2 id="sold-out-title" className="display">{t("soldOutTitle")}</h2>
+                  </div>
                 </div>
                 <div className={styles.soldOutBody}>
-                  <h2 id="sold-out-title" className="display">{t("soldOutTitle")}</h2>
                   <p>{t("soldOutBody")}</p>
+                  {waNumber && <a className={`${styles.soldOutCta} btn`} href={waLink(t("waNotifyMessage"))} target="_blank" rel="noopener noreferrer"><WhatsappLogo size={18} weight="fill" /> {t("soldOutNotify")}</a>}
                 </div>
               </section>
             </div>
@@ -342,7 +349,6 @@ function Tracking({ t, locale }: { t: Translate; locale: "ID" | "EN" }) {
   }, [initial, nonce]);
   const refresh = () => { setState("loading"); setNonce((n) => n + 1); };
   const fulfillmentKey = { PICKUP: "pickup", DELIVERY: "delivery" } as const;
-  const waLink = (text: string) => `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
   const statusKey = (o: CustomerOrderView): Key =>
     o.status === "CANCELLED" ? "statusCancelled" : o.status === "COMPLETED" ? "statusCompleted" : o.dispatchedAt ? "statusDispatched" : o.status === "READY_FOR_HANDOVER" ? (o.fulfillment === "DELIVERY" ? "statusReadyDelivery" : "statusReady") : "statusNeedsPreparation";
   const when = (iso?: string) => iso ? new Intl.DateTimeFormat(locale === "EN" ? "en-GB" : "id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(new Date(iso)) : "";
