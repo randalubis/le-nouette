@@ -32,6 +32,7 @@
 - Avoid an oversized marketing hero that pushes products below the fold.
 - Display the dynamic promise, for example: **"Pesan hari ini · Estimasi siap Rabu, 16 September."**
 - Catalog section heading: **"Pilih yang ingin kamu pesan"** (EN: "Pick what you want to order").
+- Each product card shows how many are left in the current batch: **"Sisa N"**, or **"Habis"** at 0 (EN: "{n} left" / "Sold out"). The quantity cannot go above what is left. This is a per-batch sales cap set by the founder, not a live stock count (see [inventory-model §10.9](./inventory-model.md#109-batch-sales-cap-0280)).
 - Product cards:
   - **Milieu · 125g · Jar — Rp50.000**
   - **Grande · 225g · Pouch — Rp70.000**
@@ -93,6 +94,8 @@ Show:
 - A planned holiday or blocked date does not pause the storefront; new orders remain open and use the normal forward availability search.
 - When the entire store is paused for an emergency, disable checkout and explain that ordering is temporarily closed.
 - Never market the business as unconditionally available every day.
+
+**Implementation: ✅ BUILT** (0.28.0 adds the batch cap). When every product's remaining count is 0, the store pauses itself (`AUTO_PAUSED_SOLD_OUT`), and the popup shows even if the stored status is still OPEN. Entering new stock does not reopen the store; the owner presses "Buka pemesanan". Details: [inventory-model §10.9](./inventory-model.md#109-batch-sales-cap-0280).
 
 **Implementation: ✅ BUILT** (0.27.0). While the store is paused, the shop step shows a non-closable sold-out popup over the page, in place of the former small banner. The popup is a dark wine card with the hero photo at the top, and a title and body in the language the customer picked with the ID/EN switch. A white "SOLD OUT" seal sits on the photo's top-right corner and stays in English in both languages. A WhatsApp button asks to be told about the next batch. Switching language while the popup is open updates the text. The shop content is `inert`, and the header Lacak button and ID/EN switch stay usable. The "open for orders" promise line is hidden. The page refreshes every 30 seconds, and the popup closes when the founder reopens the store. Details: [ui-requirements §13.7](../technical/ui-requirements.md#137-paused-store-sold-out-popup-0270).
 

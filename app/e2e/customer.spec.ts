@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { resetDb } from "./db";
+import { resetDb, setQuota } from "./db";
 import { NAME, WA, placePickupOrder } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
@@ -93,4 +93,22 @@ test("offline during submit never shows success", async ({ page, context }) => {
   await expect(page.getByRole("heading", { name: /Terima kasih/ })).toHaveCount(0);
   await expect(page.getByText(/^LN-\d+$/)).toHaveCount(0);
   await context.setOffline(false);
+});
+
+test("sold-out product is disabled, and all sold out shows the popup", async ({ page }) => {
+  try {
+    await setQuota(0, ["milieu"]);
+    await page.goto("/");
+    const milieu = page.getByRole("article").filter({ hasText: "Milieu" });
+    await expect(milieu.getByText("Habis")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Tambah Milieu" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Tambah Grande" })).toBeEnabled();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    await setQuota(0, ["milieu", "grande"]);
+    await page.goto("/");
+    await expect(page.getByRole("dialog", { name: "Yah, stoknya sudah habis!" })).toBeVisible();
+  } finally {
+    await setQuota(100, ["milieu", "grande"]); // other specs expect stock
+  }
 });

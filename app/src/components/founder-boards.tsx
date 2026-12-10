@@ -7,7 +7,7 @@ import * as op from "@/lib/domain/operations";
 import { formatDate, formatDateTime, jakartaNow, recommendReschedule, type DateStatus } from "@/lib/domain/schedule";
 import { percentShares } from "@/lib/domain/percent";
 import { itemsLabel } from "@/components/order-board";
-import { adjustReadyAction, recordExtraPackedAction, receiveStockAction, stockOpnameAction, setDateStatusAction, setStoreStatusAction, rescheduleOrderAction } from "@/lib/domain/actions";
+import { adjustReadyAction, recordExtraPackedAction, receiveStockAction, stockOpnameAction, setDateStatusAction, setStoreStatusAction, rescheduleOrderAction, setBatchQuotaAction, startNewBatchAction } from "@/lib/domain/actions";
 import { ListRowCard } from "@/components/ui/list-row-card";
 import { ActionCard } from "@/components/ui/action-card";
 import { MetricCard } from "@/components/ui/metric-card";
@@ -85,6 +85,58 @@ function ReadyToSell({ session }: { session: op.State }) {
   );
 }
 
+// Per-product sales cap for the current batch. "Mulai batch baru" is armed by a first press and runs on the second.
+function BatchStock({ session }: { session: op.State }) {
+  const [draft, setDraft] = useState<Partial<Record<ProductId, string>>>({});
+  const [armed, setArmed] = useState<ProductId | null>(null);
+  const [message, setMessage] = useState<{ id: ProductId; text: string; ok: boolean } | null>(null);
+  const [isPending, startTransition] = useTransition();
+  const [busy, setBusy] = useState("");
+  const lbl = (key: string, text: string) => (isPending && busy === key ? "Memproses..." : text);
+  const act = (id: ProductId, kind: string, run: () => Promise<{ error: string | null }>) => {
+    if (isPending) return;
+    setBusy(`${id}:${kind}`);
+    setArmed(null);
+    startTransition(async () => {
+      const { error } = await run();
+      setMessage(error ? { id, text: error, ok: false } : { id, text: kind === "new" ? "Batch baru dimulai" : "Tersimpan", ok: true });
+      if (!error) setDraft((current) => ({ ...current, [id]: "" }));
+    });
+  };
+
+  return (
+    <>
+      <div className={styles.stockHeader}><div><h2>Stok batch</h2><p>Batas jual per produk untuk batch ini. Toko tutup sendiri saat semua produk habis; buka lagi lewat &quot;Buka pemesanan&quot;.</p></div></div>
+      <section className={styles.stockGrid}>
+        {products.map((p) => {
+          const sold = op.soldInBatch(session, p.id);
+          const left = op.batchRemaining(session, p.id);
+          const quota = session.batchStock[p.id].quota;
+          const value = draft[p.id] ?? "";
+          const note = message?.id === p.id ? message : null;
+          return (
+            <article key={p.id} className={`${styles.stockCard} ${left <= 0 ? styles.warn : ""}`}>
+              <div className={styles.stockCardTop}><h3>{p.name}</h3>{left <= 0 ? <span className="status status-warning"><WarningCircle size={13} /> Habis</span> : <span className="status status-safe">Tersedia</span>}</div>
+              <div className={styles.stockValue}>Sisa {Math.max(left, 0)}</div>
+              <p>terjual {sold} dari total {quota}</p>
+              <label className={styles.batchField}>
+                Total batch
+                <input type="number" min={0} step={1} inputMode="numeric" aria-label={`Total batch ${p.name}`} placeholder={`Sekarang ${quota}`} value={value} onChange={(event) => { setArmed(null); setMessage((current) => (current?.id === p.id ? null : current)); setDraft((current) => ({ ...current, [p.id]: event.target.value })); }} />
+              </label>
+              <div className={styles.batchActions}>
+                <button className="btn btn-primary" disabled={value === "" || isPending} onClick={() => act(p.id, "set", () => setBatchQuotaAction(p.id, Number(value)))}>{lbl(`${p.id}:set`, "Simpan total")}</button>
+                <button className={`btn btn-quiet ${armed === p.id ? styles.batchArmed : ""}`} disabled={value === "" || isPending} onBlur={() => setArmed(null)} onClick={() => armed === p.id ? act(p.id, "new", () => startNewBatchAction(p.id, Number(value))) : setArmed(p.id)}>{lbl(`${p.id}:new`, armed === p.id ? "Yakin? Reset terjual" : "Mulai batch baru")}</button>
+              </div>
+              {value === "" && !note?.ok && <p className={styles.batchHint}>Isi total dulu</p>}
+              {note && <p role={note.ok ? "status" : "alert"} className={note.ok ? styles.batchOk : styles.batchError}>{note.text}</p>}
+            </article>
+          );
+        })}
+      </section>
+    </>
+  );
+}
+
 export function StockBoard({ session }: { session: op.State }) {
   const [draft, setDraft] = useState<Partial<Record<ItemId, string>>>({});
   // Desktop shows every stock form; older browsers lack ::details-content, so force open via JS.
@@ -109,6 +161,7 @@ export function StockBoard({ session }: { session: op.State }) {
 
   return (
     <>
+      <BatchStock session={session} />
       <div className={styles.stockHeader}><div><h2>Inventaris utama</h2><p>Stok fisik dikurangi reservasi pesanan. Peringatan hanya mengingatkan, tidak memesan otomatis.</p></div></div>
       <section className={styles.stockGrid}>
         {items.map((item) => {

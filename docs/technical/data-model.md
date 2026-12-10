@@ -460,6 +460,24 @@ Save and backfill rules:
 - `invoices` stay immutable snapshots with no foreign key to `buyers`. Editing a buyer changes no issued invoice.
 - `resetSeedAction` and the dev seed clear the table. No delete or anonymize path exists yet (see [security §15.4](./security.md#154-retention-and-anonymization)).
 
+### 6.23 `batch_stock`
+
+**Implementation: ✅ BUILT** (0.28.0; migration `0009_batch_stock.sql`, RLS enabled, no policies). One row per product holding the current batch's sales cap. Loaded by `load-state.ts` into `State.batchStock` and written by `diff-and-write.ts`. Applied to local `le_nouette_dev` and `le_nouette_e2e` only; **not applied to production**. See [implementation-status.md](../implementation-status.md).
+
+| Field | Type | Notes |
+|---|---|---|
+| `product_id` | text | primary key (`milieu`, `grande`) |
+| `quota` | integer | not null, default 0. The founder's total for the batch |
+| `started_at` | timestamptz | not null, default now(). Orders created before this moment do not count |
+
+Remaining is derived, not stored: `quota` minus the units of this product in non-cancelled orders with `created_at >= started_at` (`soldInBatch` and `batchRemaining` in `app/src/lib/domain/operations.ts`). A cancelled order therefore frees its units without any special handling.
+
+Rules:
+
+- The migration inserts both products at quota 0 with `started_at` set to the migration time. The storefront shows sold out from that point until the founder sets totals.
+- A missing row (for example after `resetSeedAction`, which deletes the table's rows) reads as quota 0 with `started_at` 1970-01-01.
+- `setBatchQuota` keeps `started_at`. `startNewBatch` sets `started_at` to now. Both reject a non-integer or negative quota, and `setBatchQuota` rejects a quota below the units already sold.
+
 ---
 
 ## 7. Derived values and invariants

@@ -103,6 +103,15 @@ export async function diffAndWrite(tx: Tx, prev: op.State, next: op.State): Prom
     if (!(dateKey in next.calendar)) await tx.delete(schema.calendarDates).where(eq(schema.calendarDates.date, dateKey));
   }
 
+  for (const [productId, after] of Object.entries(next.batchStock)) {
+    const before = prev.batchStock[productId as keyof op.BatchStock];
+    // startedAt compared as a date: the DB string format differs from the domain's ISO format.
+    if (before.quota !== after.quota || Date.parse(before.startedAt) !== Date.parse(after.startedAt)) {
+      await tx.insert(schema.batchStock).values({ productId, quota: after.quota, startedAt: after.startedAt })
+        .onConflictDoUpdate({ target: schema.batchStock.productId, set: { quota: after.quota, startedAt: after.startedAt } });
+    }
+  }
+
   if (prev.storeStatus !== next.storeStatus) {
     await tx.update(schema.storeStatus).set({ status: next.storeStatus }).where(eq(schema.storeStatus.id, 1));
   }

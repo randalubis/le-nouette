@@ -55,6 +55,8 @@ Show a separate **Produk Siap Dijual** section with Milieu and Grande unit balan
 
 **Implementation: ✅ BUILT** — the Produk Siap Dijual section is implemented in `app/src/components/founder-boards.tsx` (ReadyToSell component) with available/expired unit display per source, write-off actions, and append-only ledger history. See [implementation-status.md](../implementation-status.md) for full integration details.
 
+**Implementation: ✅ BUILT** (0.28.0) — the **Stok batch** card sits above the inventory cards. It has one row per product with the sold count, the remaining count and a visible "Total batch" field. "Simpan total" is the primary action. "Mulai batch baru" is quiet, and its first press arms a danger-toned "Yakin? Reset terjual". Errors use `role="alert"` and success uses `role="status"`. Components and tokens are in [design system §7.20](./founder-os-design-system.md#720-stok-batch-card-batchstock-in-founder-boardstsx). See [inventory-model §10.9](../product/inventory-model.md#109-batch-sales-cap-0280).
+
 ### 12.5 Keuangan
 
 - Omzet (revenue from COMPLETED orders only);
@@ -90,6 +92,9 @@ The receivable total (Piutang + Menunggu pembayaran) is the figure on the Berand
 - Return only active and ordering-enabled products.
 - Quantity changes update total immediately.
 - At least one product is required to continue.
+- Each product's quantity cannot exceed its remaining batch count; the stepper stops there (0.28.0).
+
+**Implementation: ✅ BUILT** (0.28.0) — each product card shows "Sisa N" (or "Habis" at 0) and "Maks. N" when the cart equals what is left. The `+` control is disabled at the cap, and `updateQty` clamps to `remaining`. `remaining` is computed on the server in `app/src/app/page.tsx`, and no order data reaches the client. The counts refresh every 30 seconds on the shop step and after a rejected order. Strings are in `app/src/lib/i18n.ts` (`stockLeft`, `stockOut`, `stockMax`, `errStockLeft`, `errSoldOut`).
 
 ### 13.2 Fulfillment form
 

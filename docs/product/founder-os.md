@@ -24,7 +24,7 @@ Primary navigation:
 
 1. **Beranda** — attention, today's operation, availability snapshot, and compact business health.
 2. **Pesanan** — operational Kanban, order detail, history, and search.
-3. **Stok** — raw materials, packaging, reservations, packing requirements, receipts, projected shortages, and stock opname.
+3. **Stok** — raw materials, packaging, reservations, packing requirements, receipts, projected shortages, stock opname, and the per-batch sales quota per product ("Stok batch", see [inventory-model §10.9](./inventory-model.md)).
 4. **Keuangan** — payment reconciliation, receivables, revenue, costs, and estimated gross profit.
 
 **Mobile header:** On narrow screens, the header displays page title and founder avatar only. Secondary actions (export, logout) are accessed via the avatar menu dropdown, not always-visible in the top bar, to preserve screen space for primary content.

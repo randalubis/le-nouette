@@ -1,6 +1,6 @@
 import * as schema from "./schema";
 import type { Db, Tx } from "./client";
-import type * as op from "@/lib/domain/operations";
+import * as op from "@/lib/domain/operations";
 
 // `reservations` has no id in the domain type; we attach the DB row id at runtime as `dbId` so
 // diffAndWrite (Task 5) can update the right row without positional matching. operations.ts only
@@ -9,7 +9,7 @@ import type * as op from "@/lib/domain/operations";
 export type LoadedReservation = op.Reservation & { dbId: number };
 
 export async function loadState(executor: Db | Tx): Promise<op.State> {
-  const [orderRows, itemRows, paymentRows, movementRows, reservationRows, calendarRows, storeRow, auditRows, readyRows] = await Promise.all([
+  const [orderRows, itemRows, paymentRows, movementRows, reservationRows, calendarRows, storeRow, auditRows, readyRows, batchRows] = await Promise.all([
     executor.select().from(schema.orders).orderBy(schema.orders.createdAt),
     executor.select().from(schema.orderItems).orderBy(schema.orderItems.id),
     executor.select().from(schema.payments).orderBy(schema.payments.at),
@@ -19,6 +19,7 @@ export async function loadState(executor: Db | Tx): Promise<op.State> {
     executor.select().from(schema.storeStatus),
     executor.select().from(schema.auditEvents).orderBy(schema.auditEvents.at),
     executor.select().from(schema.readyProductMovements),
+    executor.select().from(schema.batchStock),
   ]);
 
   const itemsByOrder = new Map<string, op.OrderItem[]>();
@@ -67,6 +68,10 @@ export async function loadState(executor: Db | Tx): Promise<op.State> {
     dbId: row.id,
   }));
 
+  // A missing row reads as quota 0 since the epoch, so truncating the table is safe.
+  const batchStock = op.emptyBatchStock();
+  for (const row of batchRows) if (row.productId in batchStock) batchStock[row.productId as keyof op.BatchStock] = { quota: row.quota, startedAt: row.startedAt };
+
   return {
     version: 1,
     seq: orders.length,
@@ -84,5 +89,6 @@ export async function loadState(executor: Db | Tx): Promise<op.State> {
     calendar,
     storeStatus: (storeRow[0]?.status as op.State["storeStatus"]) ?? "OPEN",
     audit: auditRows.map((row) => ({ at: row.at, action: row.action, ref: row.ref ?? undefined })),
+    batchStock,
   };
 }

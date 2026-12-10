@@ -17,7 +17,7 @@ function buildState(now: Date): op.State {
   const ago = (ms: number) => new Date(now.getTime() - ms);
   // Stock covers every reservation (raw cheese ~48 packs worth ~ 8 kg); only pouch ends up low, so Beranda shows one low-stock row.
   const stock = [["raw_cheese", 800000], ["jar", 40], ["pouch", 14], ["sticker_square_milieu", 40], ["sticker_square_grande", 30], ["sticker_round", 40], ["jar_seal", 40]] as const;
-  let s = stock.reduce((acc, [item, qty]) => op.receiveStock(acc, item, qty, ago(14 * D)), op.emptyState());
+  let s = stock.reduce((acc, [item, qty]) => op.receiveStock(acc, item, qty, ago(14 * D)), op.withQuota(op.emptyState(), 100));
 
   let n = 0;
   const mk = (name: string, fulfillment: op.Fulfillment, quantities: op.CreateOrderInput["quantities"], age: number, extra: { address?: string; note?: string } = {}) => {
@@ -96,7 +96,7 @@ async function main() {
   const reset = process.argv.includes("--reset");
   if (reset && new URL(process.env.DATABASE_URL!).pathname !== "/le_nouette_dev") throw new Error("--reset only runs against the le_nouette_dev database.");
   if (reset) {
-    await db.execute(sql`truncate table orders, order_items, payments, movements, reservations, calendar_dates, store_status, audit_events, ready_product_movements, invoices, invoice_counters, buyers, company_settings restart identity cascade`);
+    await db.execute(sql`truncate table orders, order_items, payments, movements, reservations, calendar_dates, store_status, audit_events, ready_product_movements, invoices, invoice_counters, buyers, company_settings, batch_stock restart identity cascade`);
   } else if ((await loadState(db)).orders.length > 0) {
     console.log("Dev database already has orders - skipping seed (use npm run dev:db:reset for a fresh seed).");
     return;

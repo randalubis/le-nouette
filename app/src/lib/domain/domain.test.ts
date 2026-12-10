@@ -37,7 +37,7 @@ const order = (overrides: Partial<op.CreateOrderInput> = {}): op.CreateOrderInpu
 });
 
 test("§19.2 order reserves exact recipe quantities without touching on-hand", () => {
-  const state = op.createOrder(op.emptyState(), order(), wib("2026-09-14"));
+  const state = op.createOrder(op.withQuota(op.emptyState(), 1000), order(), wib("2026-09-14"));
   const reserved = Object.fromEntries(op.balances(state).map((b) => [b.id, b.reserved]));
   assert.deepEqual(reserved, { raw_cheese: 47500, jar: 2, pouch: 1, sticker_square_milieu: 2, sticker_square_grande: 1, sticker_round: 2, jar_seal: 2 });
   assert.ok(op.balances(state).every((b) => b.onHand === 0));
@@ -45,19 +45,19 @@ test("§19.2 order reserves exact recipe quantities without touching on-hand", (
 });
 
 test("§19.2 duplicate submit, cancel releases, validation, pause", () => {
-  let state = op.createOrder(op.emptyState(), order(), wib("2026-09-14"));
+  let state = op.createOrder(op.withQuota(op.emptyState(), 1000), order(), wib("2026-09-14"));
   assert.equal(op.createOrder(state, order(), wib("2026-09-14")), state);
   state = op.cancelOrder(state, "LN-0001", wib("2026-09-14"));
   assert.ok(op.balances(state).every((b) => b.reserved === 0));
-  assert.doesNotThrow(() => op.createOrder(op.emptyState(), order({ note: "é".repeat(180) }), wib("2026-09-14")));
-  assert.throws(() => op.createOrder(op.emptyState(), order({ note: "é".repeat(181) }), wib("2026-09-14")), op.DomainError);
-  assert.throws(() => op.createOrder(op.emptyState(), order({ fulfillment: "DELIVERY" }), wib("2026-09-14")), /Alamat/);
-  const paused = op.setStoreStatus(op.emptyState(), "PAUSED", wib("2026-09-14"));
+  assert.doesNotThrow(() => op.createOrder(op.withQuota(op.emptyState(), 1000), order({ note: "é".repeat(180) }), wib("2026-09-14")));
+  assert.throws(() => op.createOrder(op.withQuota(op.emptyState(), 1000), order({ note: "é".repeat(181) }), wib("2026-09-14")), op.DomainError);
+  assert.throws(() => op.createOrder(op.withQuota(op.emptyState(), 1000), order({ fulfillment: "DELIVERY" }), wib("2026-09-14")), /Alamat/);
+  const paused = op.setStoreStatus(op.withQuota(op.emptyState(), 1000), "PAUSED", wib("2026-09-14"));
   assert.throws(() => op.createOrder(paused, order(), wib("2026-09-14")), /ditutup/);
 });
 
 test("§19.3 whole-batch packing consumes reservations once", () => {
-  let state = op.receiveStock(op.emptyState(), "raw_cheese", 100000, wib("2026-09-14"));
+  let state = op.receiveStock(op.withQuota(op.emptyState(), 1000), "raw_cheese", 100000, wib("2026-09-14"));
   state = op.createOrder(state, order(), wib("2026-09-14"));
   state = op.completeBatch(state, "2026-09-16", wib("2026-09-16"));
   const cheese = op.balances(state)[0];
@@ -67,7 +67,7 @@ test("§19.3 whole-batch packing consumes reservations once", () => {
 });
 
 test("§19.5 delivery needs payment and ready date before dispatch; pickup may complete unpaid", () => {
-  let state = op.createOrder(op.emptyState(), order({ fulfillment: "DELIVERY", address: "Jl. Sudirman 1" }), wib("2026-09-14"));
+  let state = op.createOrder(op.withQuota(op.emptyState(), 1000), order({ fulfillment: "DELIVERY", address: "Jl. Sudirman 1" }), wib("2026-09-14"));
   state = op.completeBatch(state, "2026-09-16", wib("2026-09-15"));
   assert.throws(() => op.dispatchOrder(state, "LN-0001", wib("2026-09-16")), /lunas/);
   assert.throws(() => op.dispatchOrder(state, "LN-0001", wib("2026-09-16"), { allowUnpaid: false }), /lunas/);
@@ -80,13 +80,13 @@ test("§19.5 delivery needs payment and ready date before dispatch; pickup may c
   state = op.completeOrder(op.dispatchOrder(state, "LN-0001", wib("2026-09-16")), "LN-0001", wib("2026-09-16"));
   assert.equal(state.orders[0].status, "COMPLETED");
 
-  let pickup = op.completeBatch(op.createOrder(op.emptyState(), order(), wib("2026-09-14")), "2026-09-16", wib("2026-09-16"));
+  let pickup = op.completeBatch(op.createOrder(op.withQuota(op.emptyState(), 1000), order(), wib("2026-09-14")), "2026-09-16", wib("2026-09-16"));
   pickup = op.completeOrder(pickup, "LN-0001", wib("2026-09-16"));
   assert.equal(op.receivable(pickup.orders[0]), 170000);
 });
 
 test("bulk dispatch: succeeds atomically for valid selection, rejects and changes nothing on a mixed one", () => {
-  let state = op.createOrder(op.emptyState(), order({ idempotencyKey: "k1", publicToken: "tok-"+"k1", fulfillment: "DELIVERY", address: "Jl. Sudirman 1" }), wib("2026-09-14"));
+  let state = op.createOrder(op.withQuota(op.emptyState(), 1000), order({ idempotencyKey: "k1", publicToken: "tok-"+"k1", fulfillment: "DELIVERY", address: "Jl. Sudirman 1" }), wib("2026-09-14"));
   state = op.createOrder(state, order({ idempotencyKey: "k2", publicToken: "tok-"+"k2", fulfillment: "DELIVERY", address: "Jl. Sudirman 2" }), wib("2026-09-14"));
   state = op.createOrder(state, order({ idempotencyKey: "k3", publicToken: "tok-"+"k3" }), wib("2026-09-14")); // pickup, not a valid bulk-dispatch target
   state = op.completeBatch(state, "2026-09-16", wib("2026-09-16"));
@@ -106,7 +106,7 @@ const deliveryOrder = (n: number) => order({ idempotencyKey: `k${n}`, publicToke
 const cheeseOnHand = (s: op.State) => op.balances(s)[0].onHand;
 
 test("markOrderReady consumes only that order once; batch afterwards never double-consumes", () => {
-  let state = op.receiveStock(op.emptyState(), "raw_cheese", 200000, wib("2026-09-14"));
+  let state = op.receiveStock(op.withQuota(op.emptyState(), 1000), "raw_cheese", 200000, wib("2026-09-14"));
   state = op.createOrder(state, order({ idempotencyKey: "k1", publicToken: "tok-k1" }), wib("2026-09-14"));
   state = op.createOrder(state, order({ idempotencyKey: "k2", publicToken: "tok-k2" }), wib("2026-09-14"));
   state = op.markOrderReady(state, "LN-0001", wib("2026-09-15"));
@@ -126,13 +126,13 @@ test("markOrderReady consumes only that order once; batch afterwards never doubl
 });
 
 test("completeBatch throws when every order was already packed individually", () => {
-  let state = op.createOrder(op.emptyState(), order(), wib("2026-09-14"));
+  let state = op.createOrder(op.withQuota(op.emptyState(), 1000), order(), wib("2026-09-14"));
   state = op.markOrderReady(state, "LN-0001", wib("2026-09-16"));
   assert.throws(() => op.completeBatch(state, "2026-09-16", wib("2026-09-16")), /sudah selesai/);
 });
 
 test("markOrderReady rejects READY, COMPLETED, CANCELLED and unknown orders", () => {
-  const base = op.createOrder(op.emptyState(), order(), wib("2026-09-14"));
+  const base = op.createOrder(op.withQuota(op.emptyState(), 1000), order(), wib("2026-09-14"));
   const ready = op.markOrderReady(base, "LN-0001", wib("2026-09-16"));
   assert.throws(() => op.markOrderReady(ready, "LN-0001", wib("2026-09-16")), op.DomainError);
   assert.throws(() => op.markOrderReady(op.completeOrder(ready, "LN-0001", wib("2026-09-16")), "LN-0001", wib("2026-09-16")), op.DomainError);
@@ -141,7 +141,7 @@ test("markOrderReady rejects READY, COMPLETED, CANCELLED and unknown orders", ()
 });
 
 test("unpaid delivery: dispatch needs allowUnpaid, audit marks UNPAID, complete keeps receivable; finance splits revenue/received/receivable", () => {
-  let state = op.createOrder(op.emptyState(), deliveryOrder(1), wib("2026-09-14"));
+  let state = op.createOrder(op.withQuota(op.emptyState(), 1000), deliveryOrder(1), wib("2026-09-14"));
   state = op.markOrderReady(state, "LN-0001", wib("2026-09-16"));
   assert.throws(() => op.dispatchOrder(state, "LN-0001", wib("2026-09-16")), /lunas/);
   assert.throws(() => op.dispatchOrder(state, "LN-0001", wib("2026-09-15"), { allowUnpaid: true }), /dijadwalkan/); // allowUnpaid alone never bypasses the date
@@ -159,13 +159,13 @@ test("unpaid delivery: dispatch needs allowUnpaid, audit marks UNPAID, complete 
   f = op.financeSummary(state, wib("2026-09-17"));
   assert.deepEqual([f.revenue, f.received, f.receivable], [170000, 170000, 0]);
   // paid complete keeps the plain audit action
-  let paid = op.markOrderReady(op.createOrder(op.emptyState(), order(), wib("2026-09-14")), "LN-0001", wib("2026-09-16"));
+  let paid = op.markOrderReady(op.createOrder(op.withQuota(op.emptyState(), 1000), order(), wib("2026-09-14")), "LN-0001", wib("2026-09-16"));
   paid = op.completeOrder(op.recordPayment(paid, "LN-0001", "QRIS", wib("2026-09-16")), "LN-0001", wib("2026-09-16"));
   assert.equal(paid.audit.at(-1)!.action, "ORDER_COMPLETED");
 });
 
 test("bulk dispatch with mixed paid/unpaid is atomic and gated by allowUnpaid", () => {
-  let state = op.createOrder(op.emptyState(), deliveryOrder(1), wib("2026-09-14"));
+  let state = op.createOrder(op.withQuota(op.emptyState(), 1000), deliveryOrder(1), wib("2026-09-14"));
   state = op.createOrder(state, deliveryOrder(2), wib("2026-09-14"));
   state = op.completeBatch(state, "2026-09-16", wib("2026-09-16"));
   state = op.recordPayment(state, "LN-0001", "QRIS", wib("2026-09-16"));
@@ -184,7 +184,7 @@ test("bulk dispatch with mixed paid/unpaid is atomic and gated by allowUnpaid", 
 });
 
 test("§10.6 stock opname posts an adjustment; blocking a date with orders is rejected", () => {
-  let state = op.receiveStock(op.emptyState(), "jar", 34, wib("2026-09-14"));
+  let state = op.receiveStock(op.withQuota(op.emptyState(), 1000), "jar", 34, wib("2026-09-14"));
   state = op.stockOpname(state, "jar", 31, wib("2026-09-14"));
   assert.deepEqual(state.movements.map((m) => m.delta), [34, -3]);
   state = op.createOrder(state, order(), wib("2026-09-14"));
@@ -196,7 +196,7 @@ test("§10.6 stock opname posts an adjustment; blocking a date with orders is re
 
 test("square stickers are tracked per SKU: reserve, consume, low-stock", () => {
   const sq = (s: op.State) => Object.fromEntries(op.balances(s).filter((b) => b.id.startsWith("sticker_square")).map((b) => [b.id, b]));
-  let state = op.receiveStock(op.emptyState(), "raw_cheese", 100000, wib("2026-09-14"));
+  let state = op.receiveStock(op.withQuota(op.emptyState(), 1000), "raw_cheese", 100000, wib("2026-09-14"));
   state = op.receiveStock(state, "sticker_square_milieu", 11, wib("2026-09-14"));
   state = op.receiveStock(state, "sticker_square_grande", 11, wib("2026-09-14"));
   state = op.createOrder(state, order({ quantities: { grande: 2 } }), wib("2026-09-14"));
@@ -212,7 +212,7 @@ test("square stickers are tracked per SKU: reserve, consume, low-stock", () => {
 // ---------- §19.8 Product Ready to Sell ----------
 
 const stocked = () => {
-  let state = op.emptyState();
+  let state = op.withQuota(op.emptyState(), 1000);
   for (const [id, qty] of [["raw_cheese", 1_000_000], ["jar", 100], ["pouch", 100], ["sticker_square_milieu", 100], ["sticker_square_grande", 100], ["sticker_round", 100], ["jar_seal", 100]] as const) state = op.receiveStock(state, id, qty, wib("2026-09-14"));
   return state;
 };
@@ -227,7 +227,7 @@ test("§19.8 (47) extra recorded under one SKU consumes recipe atomically; negat
   assert.equal(onHand(state).pouch, 100);
   assert.equal(state.readyMovements.length, 1);
   assert.deepEqual([state.readyMovements[0].productId, state.readyMovements[0].delta, state.readyMovements[0].type], ["milieu", 2, "EXTRA_PACKED"]);
-  const poor = op.receiveStock(op.emptyState(), "jar", 5, wib("2026-09-14"));
+  const poor = op.receiveStock(op.withQuota(op.emptyState(), 1000), "jar", 5, wib("2026-09-14"));
   assert.throws(() => op.recordExtraPacked(poor, "milieu", 1, wib("2026-09-14")), op.DomainError);
   assert.deepEqual(poor.readyMovements, []);
   assert.equal(poor.movements.length, 1);
@@ -260,7 +260,7 @@ test("§19.8 (48b) fully covered order is ready today and can be dispatched same
 });
 
 test("§19.8 (48c) FIFO sorts by instant, not by offset string", () => {
-  let state = op.emptyState();
+  let state = op.withQuota(op.emptyState(), 1000);
   const src = (id: string, packedAt: string): op.ReadyMovement => ({ id, productId: "milieu", delta: 1, type: "EXTRA_PACKED", at: packedAt, packedAt, expiresOn: "2026-12-01" });
   // 01:00Z is earlier than 09:00+07 (=02:00Z) though it sorts later as a string.
   state = { ...state, readyMovements: [src("RM-1", "2026-09-14T09:00:00+07:00"), src("RM-2", "2026-09-14T01:00:00Z")] };
@@ -298,14 +298,14 @@ test("§19.8 (50) expiry is +1 calendar month from Jakarta packing date; expired
 });
 
 test("raw cheese is one pooled stock: 5 supplier packs (1,125 g) cover exactly 9 Milieu jars", () => {
-  const state = op.createOrder(op.receiveStock(op.emptyState(), "raw_cheese", 5 * 22500, wib("2026-09-14")), order({ quantities: { milieu: 9 } }), wib("2026-09-14"));
+  const state = op.createOrder(op.receiveStock(op.withQuota(op.emptyState(), 1000), "raw_cheese", 5 * 22500, wib("2026-09-14")), order({ quantities: { milieu: 9 } }), wib("2026-09-14"));
   const cheese = op.balances(state).find((b) => b.id === "raw_cheese")!;
   assert.equal(cheese.reserved, 9 * 12500);
   assert.equal(cheese.available, 0);
 });
 
 test("toCustomerView never leaks whatsapp, address, note, or payments", () => {
-  let state = op.createOrder(op.emptyState(), order({ fulfillment: "DELIVERY", address: "Jl. Rahasia 9", note: "pagar hitam" }), wib("2026-09-14"));
+  let state = op.createOrder(op.withQuota(op.emptyState(), 1000), order({ fulfillment: "DELIVERY", address: "Jl. Rahasia 9", note: "pagar hitam" }), wib("2026-09-14"));
   state = op.recordPayment(state, state.orders[0].id, "CASH", wib("2026-09-14"));
   const view = op.toCustomerView(state.orders[0]);
   const json = JSON.stringify(view);
@@ -316,7 +316,7 @@ test("toCustomerView never leaks whatsapp, address, note, or payments", () => {
 });
 
 test("setReferral: valid, trimmed, limited, guarded", () => {
-  const s = op.createOrder(op.emptyState(), { idempotencyKey: "r1", publicToken: "tok-r1", name: "A", whatsapp: "081234567890", fulfillment: "PICKUP", quantities: { milieu: 1 } }, wib("2026-09-14"));
+  const s = op.createOrder(op.withQuota(op.emptyState(), 1000), { idempotencyKey: "r1", publicToken: "tok-r1", name: "A", whatsapp: "081234567890", fulfillment: "PICKUP", quantities: { milieu: 1 } }, wib("2026-09-14"));
   const id = s.orders[0].id;
   const ok = op.setReferral(s, id, "tok-r1", "TEMAN_KELUARGA", "  Budi  ");
   assert.deepEqual(ok.orders[0].referral, { source: "TEMAN_KELUARGA", name: "Budi" });
@@ -331,7 +331,7 @@ test("setReferral: valid, trimmed, limited, guarded", () => {
 });
 
 test("§19.7 (46) same idempotency key returns the same order, one order created", () => {
-  const once = op.createOrder(op.emptyState(), order({ idempotencyKey: "retry" }), wib("2026-09-14"));
+  const once = op.createOrder(op.withQuota(op.emptyState(), 1000), order({ idempotencyKey: "retry" }), wib("2026-09-14"));
   const twice = op.createOrder(once, order({ idempotencyKey: "retry" }), wib("2026-09-14"));
   assert.equal(twice, once);
   assert.equal(twice.orders.length, 1);
@@ -343,7 +343,7 @@ test("§19.6 (40) catalog price/recipe edits do not change an existing order's s
   const milieu = products[0] as { price: number; recipe: unknown };
   const [price, recipe] = [milieu.price, milieu.recipe];
   try {
-    const s = op.createOrder(op.emptyState(), order({ quantities: { milieu: 1 } }), wib("2026-09-14"));
+    const s = op.createOrder(op.withQuota(op.emptyState(), 1000), order({ quantities: { milieu: 1 } }), wib("2026-09-14"));
     const before = structuredClone(s.orders[0]);
     milieu.price = 99999; milieu.recipe = { raw_cheese: 1 };
     assert.deepEqual(s.orders[0], before);
@@ -407,7 +407,7 @@ test("financeSummary: Piutang (completed) vs awaitingPayment (in progress), rece
 
 test("methodShare: 0 when nothing received; mixed methods split by amount", () => {
   const now = wib("2026-09-16");
-  const empty = op.financeSummary(op.emptyState(), now);
+  const empty = op.financeSummary(op.withQuota(op.emptyState(), 1000), now);
   assert.equal(empty.methodShare("QRIS"), 0);
   let s = op.completeBatch(op.createOrder(stocked(), order(), wib("2026-09-14")), "2026-09-16", now);
   s = op.completeOrder(op.recordPayment(s, "LN-0001", "TRANSFER", now), "LN-0001", now);
@@ -446,7 +446,7 @@ test("legacy pickup values normalize to PICKUP", () => {
 });
 
 test("bulk dispatch before ready date needs allowEarly; audit composes UNPAID and EARLY", () => {
-  let state = op.createOrder(op.emptyState(), deliveryOrder(1), wib("2026-09-14"));
+  let state = op.createOrder(op.withQuota(op.emptyState(), 1000), deliveryOrder(1), wib("2026-09-14"));
   state = op.createOrder(state, deliveryOrder(2), wib("2026-09-14"));
   state = op.completeBatch(state, "2026-09-16", wib("2026-09-15"));
   state = op.recordPayment(state, "LN-0001", "QRIS", wib("2026-09-15"));
@@ -456,4 +456,74 @@ test("bulk dispatch before ready date needs allowEarly; audit composes UNPAID an
   const done = op.dispatchOrders(state, ids, wib("2026-09-15"), { allowUnpaid: true, allowEarly: true });
   assert.ok(done.orders.every((o) => o.dispatchedAt));
   assert.equal(done.audit.at(-1)!.action, "ORDERS_DISPATCHED:UNPAID=LN-0002:EARLY=LN-0001,LN-0002");
+});
+
+// ---------- batch stock ----------
+
+const withStock = (quota: number) => op.withQuota(op.emptyState(), quota);
+
+test("batch stock: remaining is quota minus non-cancelled units since startedAt", () => {
+  let state = op.createOrder(withStock(5), order({ quantities: { milieu: 2 } }), wib("2026-09-14"));
+  assert.equal(op.batchRemaining(state, "milieu"), 3);
+  state = op.cancelOrder(state, "LN-0001", wib("2026-09-14"));
+  assert.equal(op.batchRemaining(state, "milieu"), 5);
+});
+
+test("batch stock: exact remaining accepted, one over rejected", () => {
+  const state = op.createOrder(withStock(3), order({ quantities: { milieu: 3 } }), wib("2026-09-14"));
+  assert.equal(op.batchRemaining(state, "milieu"), 0);
+  assert.throws(() => op.createOrder(state, order({ idempotencyKey: "k2", quantities: { milieu: 1 } }), wib("2026-09-14")), /habis/);
+  assert.throws(() => op.createOrder(withStock(3), order({ quantities: { milieu: 4 } }), wib("2026-09-14")), /tinggal 3/);
+});
+
+test("batch stock: auto-pauses only when every product is at 0", () => {
+  let state = op.createOrder(withStock(2), order({ quantities: { milieu: 2 } }), wib("2026-09-14"));
+  assert.equal(state.storeStatus, "OPEN");
+  state = op.createOrder(state, order({ idempotencyKey: "k2", quantities: { grande: 2 } }), wib("2026-09-14"));
+  assert.equal(state.storeStatus, "PAUSED");
+  assert.ok(state.audit.some((a) => a.action === "AUTO_PAUSED_SOLD_OUT"));
+});
+
+test("batch stock: duplicate submit after sell-out returns the same state", () => {
+  const state = op.createOrder(withStock(1), order({ idempotencyKey: "k1", quantities: { milieu: 1 } }), wib("2026-09-14"));
+  assert.equal(op.batchRemaining(state, "milieu"), 0);
+  const again = op.createOrder(state, order({ idempotencyKey: "k1", quantities: { milieu: 1 } }), wib("2026-09-14"));
+  assert.equal(again.orders.length, 1);
+});
+
+test("batch stock: startNewBatch ignores earlier orders", () => {
+  let state = op.createOrder(withStock(10), order({ quantities: { milieu: 2 } }), wib("2026-09-14"));
+  state = op.startNewBatch(state, "milieu", 5, wib("2026-09-15"));
+  assert.equal(op.batchRemaining(state, "milieu"), 5);
+  assert.equal(op.soldInBatch(state, "milieu"), 0);
+  state = op.cancelOrder(state, "LN-0001", wib("2026-09-15"));
+  assert.equal(op.batchRemaining(state, "milieu"), 5);
+});
+
+test("batch stock: DB-format createdAt compares as a date", () => {
+  let state = op.createOrder(withStock(5), order({ quantities: { milieu: 2 } }), wib("2026-09-14"));
+  state = { ...state, orders: state.orders.map((o) => ({ ...o, createdAt: "2026-09-14 03:00:00+00" })) };
+  const at = (startedAt: string) => ({ ...state, batchStock: { ...state.batchStock, milieu: { quota: 5, startedAt } } });
+  assert.equal(op.soldInBatch(at("2026-09-14T02:00:00.000Z"), "milieu"), 2);
+  assert.equal(op.soldInBatch(at("2026-09-14T04:00:00.000Z"), "milieu"), 0);
+});
+
+test("batch stock: quota edits are validated", () => {
+  const state = op.createOrder(withStock(5), order({ quantities: { milieu: 3 } }), wib("2026-09-14"));
+  for (const bad of [1.5, -1]) assert.throws(() => op.setBatchQuota(state, "milieu", bad, wib("2026-09-14")), op.DomainError);
+  assert.throws(() => op.setBatchQuota(state, "x" as never, 5, wib("2026-09-14")), op.DomainError);
+  assert.throws(() => op.setBatchQuota(state, "milieu", 2, wib("2026-09-14")), /terjual/);
+  const ok = op.setBatchQuota(state, "milieu", 8, wib("2026-09-14"));
+  assert.equal(op.batchRemaining(ok, "milieu"), 5);
+  assert.equal(ok.batchStock.milieu.startedAt, state.batchStock.milieu.startedAt);
+});
+
+test("batch stock: founder edits that leave every product at 0 pause the store", () => {
+  const now = wib("2026-09-14");
+  let state = op.createOrder(op.withQuota(op.emptyState(), 2), order({ quantities: { milieu: 2 } }), now);
+  state = op.setBatchQuota(state, "grande", 0, now);
+  assert.equal(state.storeStatus, "PAUSED");
+  assert.ok(state.audit.some((a) => a.action === "AUTO_PAUSED_SOLD_OUT"));
+  const open = op.startNewBatch(op.withQuota(op.emptyState(), 2), "milieu", 0, now);
+  assert.equal(open.storeStatus, "OPEN"); // grande still has 2
 });

@@ -145,7 +145,7 @@ Head row (ID plus payment chip), customer name, items, meta row (place, ready da
 
 ### 7.8 Stock card and bar
 
-Name plus chip, 32px value, one muted line, a bar (8px, track `--sunken`, fill `--bar-neutral`, `--wine` when low, 2px threshold marker at 50%), footer with the threshold. Below 900px the stock-edit form sits inside a `<details class="stockMore">` with an outlined pill summary ("Ubah stok"); on desktop it is open. Negative stock shows `formatAvailable()` (0 at the floor) and a `.shortage` line from `formatShortage()` ("Kurang 25 g"). This is display only; `createOrder` can still reserve beyond stock (Medium backlog row).
+Name plus chip, 32px value, one muted line, a bar (8px, track `--sunken`, fill `--bar-neutral`, `--wine` when low, 2px threshold marker at 50%), footer with the threshold. Below 900px the stock-edit form sits inside a `<details class="stockMore">` with an outlined pill summary ("Ubah stok"); on desktop it is open. Negative stock shows `formatAvailable()` (0 at the floor) and a `.shortage` line from `formatShortage()` ("Kurang 25 g"). This is display only; `createOrder` can still reserve beyond stock (Medium backlog row). The batch-cap variant with a form is §7.20.
 
 ### 7.9 Finance hero and method bar
 
@@ -219,6 +219,18 @@ A three-column grid row (0.22.0): a 36px icon chip on the left (`.attnIcon`, 12p
 - No match: an inline `role="status"` note appears under the input. It is not an overlay. Typing a new name works as before.
 - Tokens only: `--surface` (listbox), `--control` (listbox border, with `--line` as the fallback), `--sunken` (highlighted option), `--muted` (secondary text), `--ink` (option name), `--shadow` (listbox), `--radius-control` (listbox).
 
+### 7.20 Stok batch card (`BatchStock` in `founder-boards.tsx`)
+
+The per-product sales cap for the current batch, shown at the top of Stok above "Inventaris utama". It reuses the stock card shell (§7.8: `.stockGrid`, `.stockCard`, name plus chip, 32px value, one muted line) and adds a form block under it. Styles are the `.batch*` classes in `founder.module.css`.
+
+- **Field:** a visible `<label class="batchField">` "Total batch" above a number input (min 44px, 12px radius, `--control` border, `--canvas` background, 15px text), the same field pattern as §7.11. The input keeps `aria-label="Total batch {product}"` so each card is unique to screen readers. The placeholder is only an example ("Sekarang 30"), never the label. No inline styles and no `.search`.
+- **Buttons (`.batchActions`, stacked full width):** "Simpan total" is the single `btn-primary` (48px, first). "Mulai batch baru" is `btn-quiet` (44px) below it. Both are disabled while the field is empty or a write runs; pending reads "Memproses...".
+- **Armed confirm:** the first press of "Mulai batch baru" arms it. The label becomes "Yakin? Reset terjual" and the button takes the danger tone (`.batchArmed`: `--danger-bg`, `--danger-line`, `--danger-fg`), so the change is not wording alone. The second press runs the reset. Blur, editing the field or any action disarms it.
+- **Empty hint:** while the field is empty, a muted 13px "Isi total dulu" sits under the buttons.
+- **Error:** a domain error (for example "Total tidak boleh di bawah yang sudah terjual (14).") renders in `.batchError` under the buttons: `--danger-bg` fill, `--danger-line` border, `--danger-fg` text, 14px bold, `role="alert"`. Not the muted hint style.
+- **Done:** on success, `.batchOk` (`--safe-bg`, `--safe-fg`, 14px bold, `role="status"`) shows "Tersimpan" ("Batch baru dimulai" after a reset) near the buttons. It clears on the next edit of that card's field, and replaces the empty hint while it shows.
+- Habis state: a `--danger-line` card border plus the "Habis" warning chip, as in §7.8. A 320px layout is one column; the card has no fixed widths.
+
 ## 8. Interaction and accessibility baseline
 
 - Tap targets at least 44 by 44px (including text links and `<summary>`). Exceptions are listed in section 8.1.
@@ -242,7 +254,7 @@ A three-column grid row (0.22.0): a 36px icon chip on the left (`.attnIcon`, 12p
 |---|---|
 | Dashboard (Beranda) | Status banner if any, hero tile (next batch), 2 to 3 metric tiles, next-action panel, attention list |
 | List (Pesanan, Invoice) | Tabs or filters, search and sort, bulk bar (only when selection exists), cards |
-| Inventory (Stok) | Header with summary, cards in a grid, history list |
+| Inventory (Stok) | Header with summary, Stok batch cards (§7.20), cards in a grid, history list |
 | Finance (Keuangan) | Hero with side tiles, method share panel, receivables, refunds, payment list |
 | Planner (Kalender) | Month calendar plus legend, side column with status and actions |
 | Form (Invoice wizard, Pengaturan) | Stepper or sections, fields, summary, navigation row with one primary |

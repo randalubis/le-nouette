@@ -71,6 +71,12 @@ export const storeStatus = pgTable("store_status", {
   status: text("status").notNull(),
 });
 
+export const batchStock = pgTable("batch_stock", {
+  productId: text("product_id").primaryKey(),
+  quota: integer("quota").notNull().default(0),
+  startedAt: timestamp("started_at", { withTimezone: true, mode: "string" }).notNull().defaultNow(),
+});
+
 export const auditEvents = pgTable("audit_events", {
   id: serial("id").primaryKey(),
   at: timestamp("at", { withTimezone: true, mode: "string" }).notNull(),

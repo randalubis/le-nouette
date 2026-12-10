@@ -210,7 +210,7 @@
 .stockHeader { display: flex; justify-content: space-between; gap: 18px; align-items: center; margin-bottom: 18px; }
 .stockHeader p { color: var(--muted); margin: 4px 0 0; }
 .stockHeader h2 { margin: 0; }
-.panel + .stockHeader { margin-top: 28px; }
+.panel + .stockHeader, .stockGrid + .stockHeader { margin-top: 28px; }
 .stockGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px,100%),1fr)); gap: 16px; }
 .stockCard { padding: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); }
 .stockCard.warn { border-color: var(--danger-line); } /* tint lives on the Rendah chip; the card only gets the soft red border */
@@ -223,6 +223,18 @@
 .stockValue { font-size: 32px; color: var(--ink); font-weight: 650; margin: 14px 0 2px; letter-spacing: -.04em; line-height: 1.1; }
 .stockCard p { margin: 0; color: var(--muted); font-size: 13px; }
 .stockCard p.shortage { color: var(--danger-fg); font-weight: 700; }
+/* Stok batch card: field with visible label, one primary, quiet reset that turns danger when armed, inline error / done. */
+.batchField { display: grid; gap: 6px; min-width: 0; margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.batchField input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 10px 14px; border: 1px solid var(--control); border-radius: 12px; background: var(--canvas); color: var(--ink); font: inherit; font-size: 15px; font-weight: 400; }
+.batchField input:focus-visible { border-color: var(--wine-text); } /* ring comes from the global :focus-visible */
+.batchActions { display: grid; gap: 8px; margin-top: 12px; }
+.batchActions :global(.btn) { width: 100%; min-height: 44px; white-space: normal; }
+.batchActions :global(.btn-primary) { min-height: 48px; font-size: 15px; }
+.batchActions .batchArmed:not(:disabled) { background: var(--danger-bg); border-color: var(--danger-line); color: var(--danger-fg); }
+.stockCard p.batchHint { margin: 8px 0 0; text-align: center; }
+.stockCard p.batchError, .stockCard p.batchOk { margin: 10px 0 0; padding: 10px 12px; border-radius: var(--radius-control); font-size: 14px; font-weight: 600; }
+.stockCard p.batchError { background: var(--danger-bg); border: 1px solid var(--danger-line); color: var(--danger-fg); }
+.stockCard p.batchOk { background: var(--safe-bg); color: var(--safe-fg); }
 .stockFooter { display: flex; justify-content: space-between; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 .stockMore > summary { display: none; min-height: 44px; min-width: 44px; padding: 0 16px; margin-top: 4px; justify-content: center; align-items: center; border: 1px solid var(--control); border-radius: 999px; color: var(--wine-text); font-weight: 700; cursor: pointer; }
 @media (max-width: 900px) {

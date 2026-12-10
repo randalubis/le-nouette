@@ -34,7 +34,7 @@ const fulfillmentOptions: Option[] = [
   { id: "DELIVERY", title: "delivery", sub: "deliveryFee", icon: Truck },
 ];
 
-export function Storefront({ storeStatus, calendar }: { storeStatus: State["storeStatus"]; calendar: State["calendar"] }) {
+export function Storefront({ storeStatus, calendar, remaining }: { storeStatus: State["storeStatus"]; calendar: State["calendar"]; remaining: Record<ProductId, number> }) {
   const { t, locale, setLocale } = useTranslation();
   const [step, setStep] = useState<Step>("shop");
   const [prevStep, setPrevStep] = useState<Step>("shop");
@@ -45,7 +45,10 @@ export function Storefront({ storeStatus, calendar }: { storeStatus: State["stor
     if (!navigator.share) return fallback();
     try { await navigator.share({ title: "Le Nouette", text, url }); } catch (e) { if ((e as Error).name !== "AbortError") fallback(); }
   }
-  const [qty, setQty] = useState<Record<ProductId, number>>({ milieu: 0, grande: 0 });
+  const [cart, setCart] = useState<Record<ProductId, number>>({ milieu: 0, grande: 0 });
+  // When a refresh shrinks what is left, write the clamp into the cart. Adjusting state during render, guarded by a comparison, so it settles in one extra pass (no effect).
+  const qty: Record<ProductId, number> = { milieu: Math.min(cart.milieu, remaining.milieu), grande: Math.min(cart.grande, remaining.grande) };
+  if (qty.milieu !== cart.milieu || qty.grande !== cart.grande) setCart(qty);
   const [fulfillment, setFulfillment] = useState<Fulfillment>("PICKUP");
   const [remembered] = useState(() => (typeof window === "undefined" ? null : readRemembered()));
   const [form, setForm] = useState({ name: remembered?.name ?? "", whatsapp: remembered?.whatsapp ?? "", address: "", note: "" });
@@ -80,15 +83,23 @@ export function Storefront({ storeStatus, calendar }: { storeStatus: State["stor
   const count = qty.milieu + qty.grande;
   const paused = storeStatus === "PAUSED";
   const router = useRouter();
+  // Also runs while shopping so the "Sisa N" counts stay fresh.
   useEffect(() => {
-    if (!paused) return;
+    if (!paused && step !== "shop") return;
     const timer = setInterval(() => router.refresh(), REOPEN_POLL_MS);
     return () => clearInterval(timer);
-  }, [paused, router]);
+  }, [paused, step, router]);
+  // The server speaks Indonesian; map its two stock errors so the English storefront reads English. Anything else passes through.
+  const localizeStockError = (message: string) => {
+    const left = /^Stok (.+) tinggal (\d+)\.$/.exec(message);
+    if (left) return t("errStockLeft", { product: left[1], n: left[2] });
+    const out = /^(.+) habis\.$/.exec(message);
+    return out ? t("errSoldOut", { product: out[1] }) : message;
+  };
   const readyLabel = formatDate(promisedReadyDate(new Date(), calendar), "long", locale);
   const placedQty = { milieu: 0, grande: 0, ...Object.fromEntries((placed?.items ?? []).map((item) => [products.find((product) => product.name === item.name)?.id, item.quantity])) } as Record<ProductId, number>;
 
-  const updateQty = (id: ProductId, delta: number) => !(paused && delta > 0) && setQty((current) => ({ ...current, [id]: Math.max(0, current[id] + delta) }));
+  const updateQty = (id: ProductId, delta: number) => !(paused && delta > 0) && setCart({ ...qty, [id]: Math.min(remaining[id], Math.max(0, qty[id] + delta)) });
   const field = (key: keyof typeof form) => ({ value: form[key], onChange: (event: { target: { value: string } }) => setForm((current) => ({ ...current, [key]: event.target.value })) });
 
   const errors: { id: string; msg: Key }[] = [];
@@ -130,7 +141,8 @@ export function Storefront({ storeStatus, calendar }: { storeStatus: State["stor
         return;
       }
       const { error, order } = result;
-      setError(error);
+      setError(error && localizeStockError(error));
+      if (error) router.refresh(); // counts may have changed under the buyer
       if (error || !order) return;
       idempotencyKey.current = null;
       saveRemembered(remember ? { name: form.name.trim(), whatsapp: form.whatsapp.replace(/[\s-]/g, "") } : null);
@@ -142,7 +154,7 @@ export function Storefront({ storeStatus, calendar }: { storeStatus: State["stor
   };
 
   const startOver = () => {
-    setQty({ milieu: 0, grande: 0 });
+    setCart({ milieu: 0, grande: 0 });
     setForm((current) => ({ ...current, address: "", note: "" }));
     setPlaced(null);
     resetReferral();
@@ -181,7 +193,7 @@ export function Storefront({ storeStatus, calendar }: { storeStatus: State["stor
             {!paused && <div className={styles.promise}><span>{t("openForOrders")}</span><strong>{t("readyEstimate", { date: readyLabel })}</strong></div>}
             <h2 id="products-title" className="display">{t("catalogTitle")}</h2>
             {products.map((product, index) => (
-              <article className={`${styles.product} ${paused ? styles.productPaused : ""}`} key={product.id}>
+              <article className={`${styles.product} ${paused || remaining[product.id] <= 0 ? styles.productPaused : ""}`} key={product.id}>
                 <div className={`${styles.productVisual} ${index === 1 ? styles.pouchVisual : ""}`}>
                   <Image src={productImage[product.id]} alt={`${product.name} ${t(`${product.id}Detail`)}`} fill quality={60} sizes="120px" />
                 </div>
@@ -190,6 +202,7 @@ export function Storefront({ storeStatus, calendar }: { storeStatus: State["stor
                   <p className={styles.detail}>{t(`${product.id}Detail`)}</p>
                   <p>{t(`${product.id}Blurb`)}</p>
                   <strong>{formatRupiah(product.price)}</strong>
+                  <p className={styles.stock}>{remaining[product.id] > 0 ? t("stockLeft", { n: remaining[product.id] }) : t("stockOut")}{remaining[product.id] > 0 && qty[product.id] === remaining[product.id] && ` · ${t("stockMax", { n: remaining[product.id] })}`}</p>
                 </div>
                 <div className={styles.stepper} role="group" aria-label={t("quantityOf", { product: product.name })}>
                   <button onClick={() => updateQty(product.id, -1)} disabled={qty[product.id] === 0} aria-disabled={qty[product.id] === 0} aria-label={t("decrease", { product: product.name })}><Minus size={16} /></button>
@@ -198,14 +211,14 @@ export function Storefront({ storeStatus, calendar }: { storeStatus: State["stor
                     tabIndex={0}
                     aria-valuenow={qty[product.id]}
                     aria-valuemin={0}
-                    aria-valuemax={99}
+                    aria-valuemax={remaining[product.id]}
                     aria-live="polite"
                     onKeyDown={(event) => {
                       if (event.key === "ArrowUp") { event.preventDefault(); updateQty(product.id, 1); }
                       if (event.key === "ArrowDown") { event.preventDefault(); updateQty(product.id, -1); }
                     }}
                   >{qty[product.id]}</span>
-                  <button className={styles.plus} disabled={paused} onClick={() => updateQty(product.id, 1)} aria-label={t("increase", { product: product.name })}><Plus size={16} /></button>
+                  <button className={styles.plus} disabled={paused || qty[product.id] >= remaining[product.id]} onClick={() => updateQty(product.id, 1)} aria-label={t("increase", { product: product.name })}><Plus size={16} /></button>
                 </div>
               </article>
             ))}

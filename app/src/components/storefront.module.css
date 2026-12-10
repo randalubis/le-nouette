@@ -53,6 +53,7 @@
 .productCopy h3 { color: var(--wine-text); font-size: 28px; margin: 1px 0 1px; }
 .productCopy p { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 7px 0; }
 .productCopy .detail { margin: 0; }
+.productCopy .stock { font-weight: 700; margin: 2px 0 0; }
 .productCopy strong { display: block; color: var(--wine-text); font-size: 19px; margin-top: 10px; }
 .stepper { position: absolute; right: 16px; bottom: 15px; display: grid; grid-template-columns: 44px 32px 44px; align-items: center; text-align: center; }
 .stepper button { height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--cream); display: grid; place-items: center; color: var(--wine-text); }

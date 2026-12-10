@@ -167,6 +167,20 @@ export async function setStoreStatusAction(status: op.State["storeStatus"]) {
   return { error };
 }
 
+export async function setBatchQuotaAction(productId: ProductId, quota: number) {
+  await requireFounder();
+  const { error } = await withDomainTransaction((state, now) => op.setBatchQuota(state, productId, quota, now));
+  if (!error) revalidateAll();
+  return { error };
+}
+
+export async function startNewBatchAction(productId: ProductId, quota: number) {
+  await requireFounder();
+  const { error } = await withDomainTransaction((state, now) => op.startNewBatch(state, productId, quota, now));
+  if (!error) revalidateAll();
+  return { error };
+}
+
 export async function resetSeedAction(key?: string) {
   await requireFounder();
   const secret = process.env.RESET_TOOL_SECRET;
@@ -189,6 +203,7 @@ export async function resetSeedAction(key?: string) {
     await tx.delete(schema.invoices);
     await tx.delete(schema.invoiceCounters);
     await tx.delete(schema.buyers);
+    await tx.delete(schema.batchStock);
     await tx.update(schema.storeStatus).set({ status: "OPEN" });
   });
   revalidateAll();

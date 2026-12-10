@@ -173,3 +173,15 @@ Initial V1 warning thresholds:
 Either founder may change these planning values later without changing historical inventory movements or reservations.
 
 Stop accepting a SKU only when it is explicitly unavailable, the supplier is unreliable/unavailable, or the fulfillment calendar leaves insufficient procurement time.
+
+### 10.9 Batch sales cap (0.28.0)
+
+**Implementation: ✅ BUILT** (0.28.0). This is a sales limit per product for the current batch. It is not an ingredient count, and it does not change reservations or on-hand stock in §10.4 to §10.8.
+
+- The founder sets a total for each product (Milieu, Grande). Remaining is the total minus the units in non-cancelled orders placed at or after that product's batch start. Remaining is derived, never stored.
+- A new order is refused when a product's quantity is above its remaining count, or when the remaining count is 0. Stock is counted when the order is placed. Nothing is held during checkout.
+- "Mulai batch baru" starts a new batch for one product and resets that product's count only.
+- When every product is at 0 remaining, the store pauses itself in the same transaction as the order or edit that caused it. Raising a total does not reopen the store; the owner reopens it with "Buka pemesanan".
+- The cap counts every order, including units that would be filled from Ready-to-Sell extras (§10.2). To sell extras beyond the batch, raise the total.
+
+Storefront behaviour is in [storefront-experience §6.2](./storefront-experience.md#screen-1--pesan-le-nouette). Data is in [data-model §6.23](../technical/data-model.md#623-batch_stock). Changes are in [changelog 0.28.0](../changelog.md).

@@ -32,16 +32,26 @@ export type ReadyMovement = {
 export type Reservation = { orderId: string; itemId: ItemId; quantity: number; state: "ACTIVE" | "CONSUMED" | "RELEASED" };
 export type AuditEvent = { at: string; action: string; ref?: string };
 
+/** Per-product sales cap for the current batch. Remaining is derived (quota minus units sold since startedAt), never stored. */
+export type BatchStock = Record<ProductId, { quota: number; startedAt: string }>;
+
 export type State = {
   version: 1; seq: number;
   orders: Order[]; movements: Movement[]; reservations: Reservation[]; readyMovements: ReadyMovement[];
-  calendar: Calendar; storeStatus: "OPEN" | "PAUSED"; audit: AuditEvent[];
+  calendar: Calendar; storeStatus: "OPEN" | "PAUSED"; audit: AuditEvent[]; batchStock: BatchStock;
 };
 
 export class DomainError extends Error {}
 const fail = (message: string): never => { throw new DomainError(message); };
 
-export const emptyState = (): State => ({ version: 1, seq: 0, orders: [], movements: [], reservations: [], readyMovements: [], calendar: {}, storeStatus: "OPEN", audit: [] });
+export const emptyBatchStock = (): BatchStock => Object.fromEntries(products.map((p) => [p.id, { quota: 0, startedAt: "1970-01-01T00:00:00.000Z" }])) as BatchStock;
+export const emptyState = (): State => ({ version: 1, seq: 0, orders: [], movements: [], reservations: [], readyMovements: [], calendar: {}, storeStatus: "OPEN", audit: [], batchStock: emptyBatchStock() });
+
+/** Same quota for every product, startedAt kept. For tests and seeds. */
+export const withQuota = (state: State, quota: number): State => ({
+  ...state,
+  batchStock: Object.fromEntries(products.map((p) => [p.id, { ...state.batchStock[p.id], quota }])) as BatchStock,
+});
 
 // ---------- derived values (tech spec §7) ----------
 
@@ -107,6 +117,19 @@ export function readyBalances(state: State, now: Date) {
   });
 }
 
+// ---------- batch stock ----------
+
+// Compare as dates: DB rows give "2026-09-14 03:00:00+00", domain code writes ISO "...T...Z".
+export const soldInBatch = (state: State, productId: ProductId) => {
+  const start = Date.parse(state.batchStock[productId].startedAt);
+  return state.orders
+    .filter((o) => o.status !== "CANCELLED" && Date.parse(o.createdAt) >= start)
+    .flatMap((o) => o.items)
+    .filter((i) => i.productId === productId)
+    .reduce((sum, i) => sum + i.quantity, 0);
+};
+export const batchRemaining = (state: State, productId: ProductId) => state.batchStock[productId].quota - soldInBatch(state, productId);
+
 export const findOrder = (state: State, id: string) => state.orders.find((order) => order.id === id) ?? fail(`Pesanan ${id} tidak ditemukan.`);
 
 // ---------- helpers ----------
@@ -145,6 +168,11 @@ export function createOrder(state: State, input: CreateOrderInput, now: Date): S
       return { productId: product.id, name: product.name, unitPrice: product.price, quantity: quantity!, recipe: product.recipe };
     });
   if (items.length === 0) fail("Pilih minimal satu produk.");
+  for (const item of items) {
+    const left = batchRemaining(state, item.productId);
+    if (left <= 0) fail(`${item.name} habis.`);
+    if (item.quantity > left) fail(`Stok ${item.name} tinggal ${left}.`);
+  }
 
   // §9.1 step 8: allocate oldest unexpired ready units first; only the remainder is reserved from raw materials.
   const seq = state.seq + 1;
@@ -177,7 +205,9 @@ export function createOrder(state: State, input: CreateOrderInput, now: Date): S
     Object.entries(item.recipe).map(([itemId, perUnit]) => ({ orderId: id, itemId: itemId as ItemId, quantity: perUnit! * (item.quantity - item.readyQuantity), state: "ACTIVE" as const })),
   );
 
-  return { ...state, seq, orders: [...state.orders, order], reservations: [...state.reservations, ...reservations], readyMovements, audit: [...state.audit, { at: now.toISOString(), action: "ORDER_CREATED", ref: id }] };
+  const next: State = { ...state, seq, orders: [...state.orders, order], reservations: [...state.reservations, ...reservations], readyMovements, audit: [...state.audit, { at: now.toISOString(), action: "ORDER_CREATED", ref: id }] };
+  // Everything sold out: pause in the same transaction so the last unit can't be oversold.
+  return pauseIfSoldOut(next, now);
 }
 
 // Public, one-shot: the secret token proves the caller placed the order; a second answer never overwrites the first.
@@ -371,6 +401,32 @@ export function setDateStatus(state: State, date: string, status: DateStatus | n
 
 export function setStoreStatus(state: State, status: State["storeStatus"], now: Date): State {
   return { ...state, storeStatus: status, audit: [...state.audit, { at: now.toISOString(), action: `STORE_${status}` }] };
+}
+
+// Shared by createOrder and the founder's batch edits, so the stored status never says OPEN while every product is at 0.
+function pauseIfSoldOut(state: State, now: Date): State {
+  if (state.storeStatus === "PAUSED" || !products.every((p) => batchRemaining(state, p.id) <= 0)) return state;
+  return { ...state, storeStatus: "PAUSED", audit: [...state.audit, { at: now.toISOString(), action: "AUTO_PAUSED_SOLD_OUT" }] };
+}
+
+function writeBatch(state: State, productId: ProductId, quota: number, startedAt: string, action: string, now: Date): State {
+  return pauseIfSoldOut({ ...state, batchStock: { ...state.batchStock, [productId]: { quota, startedAt } }, audit: [...state.audit, { at: now.toISOString(), action, ref: productId }] }, now);
+}
+const checkProduct = (productId: ProductId, quota: number) => {
+  if (!products.some((p) => p.id === productId)) fail("Produk tidak ditemukan.");
+  if (!Number.isInteger(quota) || quota < 0) fail("Total harus bilangan bulat 0 atau lebih.");
+};
+
+export function setBatchQuota(state: State, productId: ProductId, quota: number, now: Date): State {
+  checkProduct(productId, quota);
+  const sold = soldInBatch(state, productId);
+  if (quota < sold) fail(`Total tidak boleh di bawah yang sudah terjual (${sold}).`);
+  return writeBatch(state, productId, quota, state.batchStock[productId].startedAt, "BATCH_QUOTA_SET", now);
+}
+
+export function startNewBatch(state: State, productId: ProductId, quota: number, now: Date): State {
+  checkProduct(productId, quota);
+  return writeBatch(state, productId, quota, now.toISOString(), "BATCH_STARTED", now);
 }
 
 // Customer-safe projection for public tracking: never whatsapp, address, note, or payment details.
