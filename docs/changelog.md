@@ -6,15 +6,15 @@ Merged, deduplicated history from the former `le-nouette-product-operating-speci
 
 ### 0.27.0 — 10 December 2026
 
-- **Sold-out popup replaces the paused banner (storefront, `storeStatus` PAUSED):** When the store is paused, the small "Pemesanan ditutup sementara" banner is gone. A non-closable popup covers the shop step instead. It shows the hero photo, then an Indonesian block ("Yah, stoknya sudah habis!") and an English block ("Oops, we're sold out!"). Both blocks always show, whatever the locale. See [storefront-experience §6.3](./product/storefront-experience.md#63-availability-facing-behavior) and [ui-requirements §13.7](./technical/ui-requirements.md#137-paused-store-sold-out-popup-0260).
+- **Sold-out popup replaces the paused banner (storefront, `storeStatus` PAUSED):** When the store is paused, the small "Pemesanan ditutup sementara" banner is gone. A non-closable popup covers the shop step instead. It shows the hero photo, then a title and body in the language picked with the header ID/EN switch (Bahasa Indonesia by default). Switching language while the popup is open swaps the text live. See [storefront-experience §6.3](./product/storefront-experience.md#63-availability-facing-behavior) and [ui-requirements §13.7](./technical/ui-requirements.md#137-paused-store-sold-out-popup-0270).
   - **Layout:** the popup is at least 50dvh tall and at most 520px wide. It sits below the sticky header (z-index 15, header 20), so the Lacak button and the ID/EN switch stay usable. Shop content is `inert` while paused. There is no close button, and Esc does nothing.
   - **Scope:** the shop step only. Tracking, details and success are unaffected.
   - **Reopen:** while paused, the page calls `router.refresh()` every 30 seconds (`REOPEN_POLL_MS`). The popup disappears on its own after the founder reopens the store, measured at about 30 seconds.
   - **Promise line:** the "open for orders" promise line is hidden while paused. The hero subtitle was already hidden.
-  - **Files:** `app/src/components/storefront.tsx` (`soldOut` const, overlay markup, `REOPEN_POLL_MS`), `app/src/components/storefront.module.css` (`.soldOutLayer`, `.soldOut`, `.soldOutPhoto`, `.soldOutBody`; `.promisePaused` removed), `app/src/lib/i18n.ts` (`pausedTitle` and `pausedSub` removed from both locales).
+  - **Files:** `app/src/components/storefront.tsx` (overlay markup, `REOPEN_POLL_MS`, title and body read through `t()`), `app/src/components/storefront.module.css` (`.soldOutLayer`, `.soldOut`, `.soldOutPhoto`, `.soldOutBody`; `.promisePaused` removed), `app/src/lib/i18n.ts` (`soldOutTitle` and `soldOutBody` added to both locales; `pausedTitle` and `pausedSub` removed from both locales).
   - **Migration:** none. No DB change. The server still rejects new orders while paused (`operations.ts`).
-  - **Verified:** `tsc --noEmit`, lint, 79 unit tests and `npm run build` pass. Browser check at 390px, 1440px and 320px, light and dark, against local `le_nouette_dev`. The popup is 50% of viewport height at 390px and 1440px, and 81% at 320x568 because the content needs the space.
-  - **Not verified:** reviewer persona pass; `npm run e2e`.
+  - **Verified:** `tsc --noEmit` and lint clean. Browser check at 390px and 1440px in ID and EN, with the switch changing the text. The popup is 50% of viewport height at both widths.
+  - **Not verified:** unit tests and `npm run build` since the ID/EN change; `npm run e2e`; light and dark since the change; reviewer persona pass.
 
 ### 0.26.0 — 19 November 2026
 

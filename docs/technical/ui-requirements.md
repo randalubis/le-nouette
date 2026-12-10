@@ -144,13 +144,16 @@ Delivery tracking timeline (0.16.0): delivery orders show an ordered four-step l
 - The popup is not closable. It has no close control, and Esc does nothing.
 - It sits in a fixed layer below the sticky header (`.soldOutLayer`, z-index 15; the header is z-index 20), so the Lacak button and the ID/EN switch stay usable.
 - The dialog (`.soldOut`) is at least 50dvh tall and at most 520px wide.
-- It shows the hero photo (`/le-nouette/hero.png`) on top, then an Indonesian block ("Yah, stoknya sudah habis!") and an English block ("Oops, we're sold out!"). Both always show, whatever the locale. The copy is a `soldOut` const in `storefront.tsx`, not in `i18n.ts`, so `pausedTitle` and `pausedSub` were removed from both dictionaries.
+- It shows the hero photo (`/le-nouette/hero.png`) on top, then a title and body in the customer's current locale. The copy lives in `i18n.ts` as `soldOutTitle` and `soldOutBody` in both locales, and the popup reads it through `t()`. `pausedTitle` and `pausedSub` were removed from both dictionaries.
+  - ID: "Yah, stoknya sudah habis!" / "Terima kasih atas antusiasmenya. Nantikan batch berikutnya, ya. Jangan sampai ketinggalan!"
+  - EN: "Oops, we're sold out!" / "Thank you for the amazing support. Stay tuned for our next batch. Don't miss out!"
+- The locale comes from the header ID/EN switch. Switching language while the popup is open swaps the text live, and the switch stays usable.
 - The shop content is `inert` while paused. The server still rejects new orders (see [acceptance-tests](./acceptance-tests.md) item 8).
 - Only the shop step shows the popup. Tracking, details and success are unaffected.
 - The "open for orders" promise line is hidden while paused.
 - While paused, the page calls `router.refresh()` every 30 seconds (`REOPEN_POLL_MS`). Each refresh re-renders the server page, so it also reads the database. When the founder reopens the store, the popup disappears on the next refresh, measured at about 30 seconds. This store-status refresh is separate from the order tracking rule in §13.4, which has no polling.
 
-Layout check (0.27.0, local `le_nouette_dev`): the popup is 50% of viewport height at 390px and 1440px. At 320x568 it is 81%, because its content needs the space.
+Layout check (0.27.0): the popup is 50% of viewport height at 390px and 1440px, in ID and EN.
 
 ## Founder OS theme (0.17.0)
 

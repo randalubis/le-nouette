@@ -25,11 +25,6 @@ type Option = { id: Fulfillment; title: Key; sub: Key; icon: Icon };
 const whatsappRe = /^(\+62|62|0)8[0-9 \-]{7,14}$/;
 const productImage: Record<ProductId, string> = { milieu: "/le-nouette/milieu.png", grande: "/le-nouette/grande.png" };
 
-// Shown together, not per locale: the sold-out popup is bilingual by design.
-const soldOut = [
-  { flag: "🇮🇩", lang: "Bahasa Indonesia", title: "Yah, stoknya sudah habis!", body: "Terima kasih atas antusiasmenya. Nantikan batch berikutnya, ya. Jangan sampai ketinggalan!" },
-  { flag: "🇬🇧", lang: "English", title: "Oops, we're sold out!", body: "Thank you for the amazing support. Stay tuned for our next batch. Don't miss out!" },
-];
 // ponytail: plain refresh poll, no push channel; 30s is the worst-case delay before a reopened store unlocks.
 const REOPEN_POLL_MS = 30_000;
 
@@ -222,13 +217,8 @@ export function Storefront({ storeStatus, calendar }: { storeStatus: State["stor
                   <Image src="/le-nouette/hero.png" alt="" fill quality={60} sizes="(max-width: 560px) 100vw, 560px" />
                 </div>
                 <div className={styles.soldOutBody}>
-                  {soldOut.map(({ flag, lang, title, body }, index) => (
-                    <div key={lang} lang={index === 0 ? "id" : "en"}>
-                      <p><span aria-hidden="true">{flag}</span> {lang}</p>
-                      <h2 id={index === 0 ? "sold-out-title" : undefined} className="display">{title}</h2>
-                      <span>{body}</span>
-                    </div>
-                  ))}
+                  <h2 id="sold-out-title" className="display">{t("soldOutTitle")}</h2>
+                  <p>{t("soldOutBody")}</p>
                 </div>
               </section>
             </div>
