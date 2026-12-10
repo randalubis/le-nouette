@@ -462,7 +462,7 @@ Save and backfill rules:
 
 ### 6.23 `batch_stock`
 
-**Implementation: ✅ BUILT** (0.28.0; migration `0009_batch_stock.sql`, RLS enabled, no policies). One row per product holding the current batch's sales cap. Loaded by `load-state.ts` into `State.batchStock` and written by `diff-and-write.ts`. Applied to local `le_nouette_dev` and `le_nouette_e2e` only; **not applied to production**. See [implementation-status.md](../implementation-status.md).
+**Implementation: ✅ BUILT** (0.28.0; migration `0009_batch_stock.sql`, RLS enabled, no policies). One row per product holding the current batch's sales cap. Loaded by `load-state.ts` into `State.batchStock` and written by `diff-and-write.ts`. Applied to local `le_nouette_dev` and `le_nouette_e2e`, and to production on 10 December 2026. See [implementation-status.md](../implementation-status.md).
 
 | Field | Type | Notes |
 |---|---|---|
