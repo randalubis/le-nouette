@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, MapPin, Minus, Package, Plus, ProhibitInset, QrCode, ShareNetwork, ShoppingBag, Storefront as StoreIcon, Truck, WhatsappLogo, type Icon } from "@phosphor-icons/react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight, Check, MapPin, Minus, Package, Plus, QrCode, ShareNetwork, ShoppingBag, Storefront as StoreIcon, Truck, WhatsappLogo, type Icon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { formatRupiah, products, type ProductId } from "@/lib/domain/catalog";
 import { normalizeFulfillment, type CustomerOrderView, type Fulfillment, type State } from "@/lib/domain/operations";
@@ -23,6 +24,14 @@ type Option = { id: Fulfillment; title: Key; sub: Key; icon: Icon };
 
 const whatsappRe = /^(\+62|62|0)8[0-9 \-]{7,14}$/;
 const productImage: Record<ProductId, string> = { milieu: "/le-nouette/milieu.png", grande: "/le-nouette/grande.png" };
+
+// Shown together, not per locale: the sold-out popup is bilingual by design.
+const soldOut = [
+  { flag: "🇮🇩", lang: "Bahasa Indonesia", title: "Yah, stoknya sudah habis!", body: "Terima kasih atas antusiasmenya. Nantikan batch berikutnya, ya. Jangan sampai ketinggalan!" },
+  { flag: "🇬🇧", lang: "English", title: "Oops, we're sold out!", body: "Thank you for the amazing support. Stay tuned for our next batch. Don't miss out!" },
+];
+// ponytail: plain refresh poll, no push channel; 30s is the worst-case delay before a reopened store unlocks.
+const REOPEN_POLL_MS = 30_000;
 
 const fulfillmentOptions: Option[] = [
   { id: "PICKUP", title: "pickup", sub: "pickupHint", icon: StoreIcon },
@@ -74,6 +83,12 @@ export function Storefront({ storeStatus, calendar }: { storeStatus: State["stor
   const total = products.reduce((sum, product) => sum + product.price * qty[product.id], 0);
   const count = qty.milieu + qty.grande;
   const paused = storeStatus === "PAUSED";
+  const router = useRouter();
+  useEffect(() => {
+    if (!paused) return;
+    const timer = setInterval(() => router.refresh(), REOPEN_POLL_MS);
+    return () => clearInterval(timer);
+  }, [paused, router]);
   const readyLabel = formatDate(promisedReadyDate(new Date(), calendar), "long", locale);
   const placedQty = { milieu: 0, grande: 0, ...Object.fromEntries((placed?.items ?? []).map((item) => [products.find((product) => product.name === item.name)?.id, item.quantity])) } as Record<ProductId, number>;
 
@@ -155,6 +170,7 @@ export function Storefront({ storeStatus, calendar }: { storeStatus: State["stor
 
       {step === "shop" && (
         <>
+          <div inert={paused}>
           <section className={`${styles.hero} fade-up`}>
             <Image src="/le-nouette/hero.png" alt="Le Nouette cheese sticks" fill priority quality={60} sizes="(max-width: 760px) 100vw, 760px" />
             <div className={styles.heroShade} />
@@ -166,9 +182,7 @@ export function Storefront({ storeStatus, calendar }: { storeStatus: State["stor
           </section>
 
           <section className={`${styles.catalog} fade-up-delay`} aria-labelledby="products-title">
-            <div className={`${styles.promise} ${paused ? styles.promisePaused : ""}`} role={paused ? "status" : undefined}>
-              {paused ? <><span><ProhibitInset size={14} weight="bold" aria-hidden="true" /> {t("pausedTitle")}</span><strong>{t("pausedSub")}</strong></> : <><span>{t("openForOrders")}</span><strong>{t("readyEstimate", { date: readyLabel })}</strong></>}
-            </div>
+            {!paused && <div className={styles.promise}><span>{t("openForOrders")}</span><strong>{t("readyEstimate", { date: readyLabel })}</strong></div>}
             <h2 id="products-title" className="display">{t("catalogTitle")}</h2>
             {products.map((product, index) => (
               <article className={`${styles.product} ${paused ? styles.productPaused : ""}`} key={product.id}>
@@ -200,6 +214,25 @@ export function Storefront({ storeStatus, calendar }: { storeStatus: State["stor
               </article>
             ))}
           </section>
+          </div>
+          {paused && (
+            <div className={styles.soldOutLayer}>
+              <section className={styles.soldOut} role="dialog" aria-labelledby="sold-out-title">
+                <div className={styles.soldOutPhoto}>
+                  <Image src="/le-nouette/hero.png" alt="" fill quality={60} sizes="(max-width: 560px) 100vw, 560px" />
+                </div>
+                <div className={styles.soldOutBody}>
+                  {soldOut.map(({ flag, lang, title, body }, index) => (
+                    <div key={lang} lang={index === 0 ? "id" : "en"}>
+                      <p><span aria-hidden="true">{flag}</span> {lang}</p>
+                      <h2 id={index === 0 ? "sold-out-title" : undefined} className="display">{title}</h2>
+                      <span>{body}</span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </div>
+          )}
         </>
       )}
 

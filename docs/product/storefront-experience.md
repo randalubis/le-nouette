@@ -94,6 +94,8 @@ Show:
 - When the entire store is paused for an emergency, disable checkout and explain that ordering is temporarily closed.
 - Never market the business as unconditionally available every day.
 
+**Implementation: ✅ BUILT** (0.27.0). While the store is paused, the shop step shows a non-closable sold-out popup over the page, in place of the former small banner. The popup has the hero photo, then an Indonesian block and an English block, and both always show. The shop content is `inert`, and the header Lacak button and ID/EN switch stay usable. The "open for orders" promise line is hidden. The page refreshes every 30 seconds, and the popup closes when the founder reopens the store. Details: [ui-requirements §13.7](../technical/ui-requirements.md#137-paused-store-sold-out-popup-0260).
+
 ### 6.4 Referral capture
 
 **ASSUMPTION:** An optional "Who introduced you to Le Nouette?" field or automatic referral link can be added if it remains genuinely low-friction. This is useful but should not compromise the core ordering flow.

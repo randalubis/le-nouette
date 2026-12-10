@@ -116,3 +116,5 @@ resume_date = optional
 ```
 
 If paused, the storefront clearly states that Le Nouette is temporarily not accepting orders. If a resume date is known, it may be shown. Existing confirmed orders remain owner responsibilities and require explicit handling.
+
+**Implementation: ✅ BUILT** (0.27.0). The paused storefront shows a sold-out popup on the shop step. It does not show a resume date. See [storefront-experience §6.3](./storefront-experience.md#63-availability-facing-behavior).

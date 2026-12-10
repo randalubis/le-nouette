@@ -4,6 +4,18 @@
 
 Merged, deduplicated history from the former `le-nouette-product-operating-specification.md` (§18) and `le-nouette-v1-technical-specification.md` (§23), which tracked the same dated decisions from two angles. Entries below combine both perspectives into one line per decision where they described the same change.
 
+### 0.27.0 — 10 December 2026
+
+- **Sold-out popup replaces the paused banner (storefront, `storeStatus` PAUSED):** When the store is paused, the small "Pemesanan ditutup sementara" banner is gone. A non-closable popup covers the shop step instead. It shows the hero photo, then an Indonesian block ("Yah, stoknya sudah habis!") and an English block ("Oops, we're sold out!"). Both blocks always show, whatever the locale. See [storefront-experience §6.3](./product/storefront-experience.md#63-availability-facing-behavior) and [ui-requirements §13.7](./technical/ui-requirements.md#137-paused-store-sold-out-popup-0260).
+  - **Layout:** the popup is at least 50dvh tall and at most 520px wide. It sits below the sticky header (z-index 15, header 20), so the Lacak button and the ID/EN switch stay usable. Shop content is `inert` while paused. There is no close button, and Esc does nothing.
+  - **Scope:** the shop step only. Tracking, details and success are unaffected.
+  - **Reopen:** while paused, the page calls `router.refresh()` every 30 seconds (`REOPEN_POLL_MS`). The popup disappears on its own after the founder reopens the store, measured at about 30 seconds.
+  - **Promise line:** the "open for orders" promise line is hidden while paused. The hero subtitle was already hidden.
+  - **Files:** `app/src/components/storefront.tsx` (`soldOut` const, overlay markup, `REOPEN_POLL_MS`), `app/src/components/storefront.module.css` (`.soldOutLayer`, `.soldOut`, `.soldOutPhoto`, `.soldOutBody`; `.promisePaused` removed), `app/src/lib/i18n.ts` (`pausedTitle` and `pausedSub` removed from both locales).
+  - **Migration:** none. No DB change. The server still rejects new orders while paused (`operations.ts`).
+  - **Verified:** `tsc --noEmit`, lint, 79 unit tests and `npm run build` pass. Browser check at 390px, 1440px and 320px, light and dark, against local `le_nouette_dev`. The popup is 50% of viewport height at 390px and 1440px, and 81% at 320x568 because the content needs the space.
+  - **Not verified:** reviewer persona pass; `npm run e2e`.
+
 ### 0.26.0 — 19 November 2026
 
 - **Invoice buyer directory (owner request):** the invoice wizard's "Pembeli" step suggests earlier buyers as the owner types a name. Picking one fills phone and address. Typing a new name works as before. Creating or editing an invoice saves its buyer to a new `buyers` table when the phone is valid. A known phone keeps its stored name and takes the newest address; an empty address never erases a stored one. Invoices stay immutable snapshots. Founder-only. See [data-model §6.22](./technical/data-model.md#622-buyers) and [security §15.3](./technical/security.md#153-sensitive-data).

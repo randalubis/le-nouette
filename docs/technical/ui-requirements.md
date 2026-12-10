@@ -137,6 +137,21 @@ Delivery tracking timeline (0.16.0): delivery orders show an ordered four-step l
 
 **REQUIRED:** Keep V1 logos, product photographs, packaging imagery, QRIS artwork, and interface assets in the Next.js repository and deploy them with the application through Vercel. Do not add Supabase Storage or Founder OS upload management in V1. Secrets and private customer documents must never be placed in the public static directory.
 
+### 13.7 Paused store: sold-out popup (0.27.0)
+
+**Implementation: ✅ BUILT** (0.27.0). When `storeStatus` is PAUSED, `app/src/components/storefront.tsx` renders a sold-out popup on the shop step. It replaces the former small paused banner.
+
+- The popup is not closable. It has no close control, and Esc does nothing.
+- It sits in a fixed layer below the sticky header (`.soldOutLayer`, z-index 15; the header is z-index 20), so the Lacak button and the ID/EN switch stay usable.
+- The dialog (`.soldOut`) is at least 50dvh tall and at most 520px wide.
+- It shows the hero photo (`/le-nouette/hero.png`) on top, then an Indonesian block ("Yah, stoknya sudah habis!") and an English block ("Oops, we're sold out!"). Both always show, whatever the locale. The copy is a `soldOut` const in `storefront.tsx`, not in `i18n.ts`, so `pausedTitle` and `pausedSub` were removed from both dictionaries.
+- The shop content is `inert` while paused. The server still rejects new orders (see [acceptance-tests](./acceptance-tests.md) item 8).
+- Only the shop step shows the popup. Tracking, details and success are unaffected.
+- The "open for orders" promise line is hidden while paused.
+- While paused, the page calls `router.refresh()` every 30 seconds (`REOPEN_POLL_MS`). Each refresh re-renders the server page, so it also reads the database. When the founder reopens the store, the popup disappears on the next refresh, measured at about 30 seconds. This store-status refresh is separate from the order tracking rule in §13.4, which has no polling.
+
+Layout check (0.27.0, local `le_nouette_dev`): the popup is 50% of viewport height at 390px and 1440px. At 320x568 it is 81%, because its content needs the space.
+
 ## Founder OS theme (0.17.0)
 
 > **Mandatory reference:** the full token table, components, layout rules and the new-page checklist are in [Founder OS Design System](./founder-os-design-system.md). Follow it for every new Founder page or feature.
