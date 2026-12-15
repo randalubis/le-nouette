@@ -16,14 +16,16 @@
 
 /* Shop: compact hero band, then catalog. Desktop puts them side by side. */
 .shopGrid { display: block; }
-.hero { position: relative; overflow: hidden; display: flex; align-items: flex-end; margin: 12px 16px 0; min-height: 148px; border-radius: var(--radius-card); background: var(--wine-deep); }
+/* Mobile: full-bleed photo (>= 1/3 of the screen) that dissolves into the page background; the cream fade layer sits above the photo but below the copy. */
+.hero { position: relative; overflow: hidden; display: flex; align-items: flex-end; margin: 0; min-height: clamp(340px, 40dvh, 460px); background: var(--wine-deep); }
+.hero::after { content: ""; position: absolute; inset: auto 0 0; height: 34%; pointer-events: none; background: linear-gradient(180deg, color-mix(in srgb, var(--cream) 0%, transparent) 0%, color-mix(in srgb, var(--cream) 45%, transparent) 40%, color-mix(in srgb, var(--cream) 85%, transparent) 75%, var(--cream) 100%); }
 /* Absolute wrapper: next/image `fill` needs a relative/absolute/fixed parent, and .hero is sticky on desktop. */
 .heroImg { position: absolute; inset: 0; }
 .heroImg img { object-fit: cover; object-position: 47% 43%; }
-.heroShade { position: absolute; inset: 0; background: linear-gradient(100deg, rgba(20,5,7,.9) 0%, rgba(20,5,7,.72) 55%, rgba(20,5,7,.3) 100%), linear-gradient(180deg, rgba(20,5,7,0) 40%, rgba(20,5,7,.5) 100%); }
-.heroCopy { position: relative; width: 100%; padding: 16px 18px; color: #fffaf2; }
+.heroShade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,5,7,.3) 0%, rgba(20,5,7,.12) 20%, rgba(20,5,7,.62) 40%, rgba(20,5,7,.82) 62%, rgba(20,5,7,.82) 100%); }
+.heroCopy { position: relative; z-index: 1; width: 100%; padding: 16px 20px 88px; color: #fffaf2; text-shadow: 0 1px 14px rgba(20,5,7,.55); }
 .heroCopy p { margin: 0 0 5px; font-size: 12px; font-weight: 650; letter-spacing: .06em; color: rgba(255,250,242,.88); }
-.heroCopy h1 { font-size: clamp(24px, 6.6vw, 30px); line-height: 1.08; letter-spacing: -.02em; margin: 0 0 6px; max-width: 14em; text-wrap: balance; }
+.heroCopy h1 { font-size: clamp(30px, 8.6vw, 38px); line-height: 1.05; letter-spacing: -.025em; margin: 0 0 8px; max-width: 14em; text-wrap: balance; }
 .heroCopy span { display: block; font-size: 14px; line-height: 1.35; }
 
 .catalog { padding: 14px 16px 24px; }
@@ -210,8 +212,7 @@
   .sticky .btn svg { display: none; }
 }
 @media (min-width: 520px) {
-  .hero { min-height: 176px; }
-  .heroCopy h1 { font-size: 32px; }
+  .heroCopy h1 { font-size: 38px; }
   .product { grid-template-columns: 116px minmax(0, 1fr); }
   .productCopy h3 { font-size: 26px; }
 }
@@ -222,6 +223,7 @@
   .back { margin-left: -12px; }
   .wordmark { font-size: 18px; }
   .shopGrid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; align-items: start; padding: 28px 32px 40px; }
+  .hero::after { content: none; }
   .hero { position: sticky; top: 92px; margin: 0; height: min(640px, calc(100dvh - 128px)); min-height: 420px; border-radius: 24px; }
   .heroShade { background: linear-gradient(180deg, rgba(20,5,7,0) 25%, rgba(20,5,7,.55) 55%, rgba(20,5,7,.92) 100%); }
   .heroCopy { padding: 32px; }

@@ -20,7 +20,7 @@ Merged, deduplicated history from the former `le-nouette-product-operating-speci
 ### 0.31.0 — 15 December 2026
 
 - **Storefront visual redesign (no behavior, DB, domain or i18n change).** The customer storefront gets a new layout and styling. Colors and tokens in `globals.css` are unchanged, and the storefront keeps its wine palette.
-  - **Mobile first screen.** A compact inset hero (about 150px) puts the promise card and both product cards near the first screen. The header has a left-aligned wordmark and a right-side group: a ghost "Lacak" pill and an underlined ID/EN text toggle. Every tap target is 44px.
+  - **Mobile first screen.** A full-bleed photo hero (`clamp(340px, 40dvh, 460px)`) sits directly under the header and fades into the catalog. The promise card and the first product card still show on the first screen. The header has a left-aligned wordmark and a right-side group: a ghost "Lacak" pill and an underlined ID/EN text toggle. Every tap target is 44px.
   - **Product cards.** A 3:4 photo sits under the name and copy, and the price and stepper share one row. A quiet stock line shows "Sisa N", or "Habis" at 0. A selected card has a wine ring, a tint and a count badge on the photo. A sold-out card is dashed and desaturated, with a "Habis" pill.
   - **Sticky bar.** The total is 20px bold, or 16px under 360px, where the arrow icon is also hidden. The bar slides in once.
   - **Desktop (900px and up).** The shell is 1120px wide. On the shop step the hero is pinned left and the catalog sits right. On the details step the form sits left and a sticky summary sits right. The sticky bar floats as a 560px card.

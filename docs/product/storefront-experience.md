@@ -29,7 +29,7 @@
 #### Screen 1 — Pesan Le Nouette
 
 - Compact branded header using the Nouette Knot, LE NOUETTE, burgundy/cream identity, and accurate thin ribbon-style product photography.
-- Avoid an oversized marketing hero that pushes products below the fold.
+- Avoid an oversized marketing hero that pushes products below the fold. The mobile hero is 40dvh (`clamp(340px, 40dvh, 460px)`). At 390x844 the promise card and the first product card still show on the first screen (header 64px, hero about 340px, promise at about 420px, first card from about 530px, its stepper at about 700px).
 - Display the dynamic promise, for example: **"Pesan hari ini · Estimasi siap Rabu, 16 September."**
 - Catalog section heading: **"Pilih yang ingin kamu pesan"** (EN: "Pick what you want to order").
 - Each product card shows how many are left in the current batch: **"Sisa N"**, or **"Habis"** at 0 (EN: "{n} left" / "Sold out"). The quantity cannot go above what is left. This is a per-batch sales cap set by the founder, not a live stock count (see [inventory-model §10.9](./inventory-model.md#109-batch-sales-cap-0280)).
@@ -41,7 +41,7 @@
 
 **Implementation: ✅ BUILT** — Sticky bottom remains fixed and responsive; header uses `position: sticky` with `overflow-x: clip` on the body to prevent scroll-container collapse. All step transitions (shop → details, details → success, tracking toggle) scroll the viewport to top to ensure primary content is visible.
 
-**Implementation: ✅ BUILT** (0.31.0) — Visual layout only. Compact inset hero (about 150px on mobile); left-aligned wordmark with a right-side tools group (Lacak ghost pill, ID/EN text toggle); product cards with a 3:4 photo, price and stepper on one row, a stock line, and selected and sold-out states; sticky bar total at 20px bold; on desktop (900px and up), hero left and catalog right. See [ui-requirements §13.8](../technical/ui-requirements.md#138-storefront-layout-0310).
+**Implementation: ✅ BUILT** (0.31.0) — Visual layout only. Full-bleed hero on mobile (`clamp(340px, 40dvh, 460px)`, fading into the catalog); pinned rounded hero panel on desktop; left-aligned wordmark with a right-side tools group (Lacak ghost pill, ID/EN text toggle); product cards with a 3:4 photo, price and stepper on one row, a stock line, and selected and sold-out states; sticky bar total at 20px bold; on desktop (900px and up), hero left and catalog right. See [ui-requirements §13.8](../technical/ui-requirements.md#138-storefront-layout-0310).
 
 #### Screen 2 — Fulfillment and identity
 

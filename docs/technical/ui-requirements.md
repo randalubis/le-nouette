@@ -171,7 +171,8 @@ Layout check (0.27.0): the popup is 50% of viewport height at 390px and 1440px. 
 Visual redesign only. No behavior, DB, domain or i18n change. Colors and tokens in `app/src/app/globals.css` are unchanged, and the storefront keeps its wine palette.
 
 - **Header.** A left-aligned wordmark, and a right-side tools group: the Lacak button as a ghost pill, and the ID/EN switch as an underlined text toggle. Tap targets are 44px.
-- **Hero.** A compact inset, about 150px tall on mobile, so the promise card and both product cards sit near the first screen.
+- **Hero.** On mobile (under 900px) a full-bleed photo directly under the header, `clamp(340px, 40dvh, 460px)` tall (at least a third of the screen), with a vertical dark scrim. The copy sits above the fade: 88px bottom padding, `z-index: 1`, soft text shadow, headline 30 to 38px. The promise card and the first product card show on the first screen at 390x844.
+- **Hero fade.** A `::after` layer with `var(--cream)` covers the bottom 34% of the hero, from transparent to solid, so the photo dissolves into the catalog in light and dark. It is off on desktop, where the pinned rounded hero keeps its own scrim.
 - **Product cards.** A 3:4 photo, copy on top, price and stepper on one row, and a quiet stock line ("Sisa N", or "Habis" at 0). A selected card has a wine ring, a tint and a count badge on the photo. A sold-out card is dashed and desaturated, with a "Habis" pill.
 - **Sticky bar.** The total is 20px bold. Under 360px it is 16px and the arrow icon is hidden. The bar slides in once.
 - **Desktop (900px and up).** The shell is 1120px wide. On the shop step the hero is pinned left and the catalog sits right. On the details step the form sits left and a sticky summary sits right. The sticky bar floats as a 560px card.
