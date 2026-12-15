@@ -2,13 +2,17 @@
 
 [← Product spec hub](./product-spec.md) · [← Technical spec hub](./technical-spec.md)
 
-This is the single source of truth for what's actually built versus backlog in the Le Nouette app (`./app`), as of 10 December 2026. It is a separate axis from the decision-confidence labels used throughout the product and technical spokes (`LOCKED`/`ASSUMPTION`/`OPEN`/`DEFERRED` and `REQUIRED`/`PROPOSED`/`OPEN`/`DEFERRED`) — a `LOCKED` business decision or a `REQUIRED` technical rule can still be entirely unbuilt. Spoke docs point back here with a short `**Implementation: ...**` line; the narrative and evidence live here, not duplicated across spokes.
+This is the single source of truth for what's actually built versus backlog in the Le Nouette app (`./app`), as of 15 December 2026. It is a separate axis from the decision-confidence labels used throughout the product and technical spokes (`LOCKED`/`ASSUMPTION`/`OPEN`/`DEFERRED` and `REQUIRED`/`PROPOSED`/`OPEN`/`DEFERRED`) — a `LOCKED` business decision or a `REQUIRED` technical rule can still be entirely unbuilt. Spoke docs point back here with a short `**Implementation: ...**` line; the narrative and evidence live here, not duplicated across spokes.
 
 **Database note:** The app's runtime database connection uses Supabase project `xvbloiuwedrpcrjjusky` (`ordering-system-sg`, ap-southeast-1), not the value previously documented as `birojajosbxwkrxzepar`. This is configured via DATABASE_URL (.env.local, app/src/lib/db/schema.ts migrations applied). Vercel production was updated after migration 0000 landed. Production uses this same project: on 9 October 2026, read-only Supabase `list_migrations` on `xvbloiuwedrpcrjjusky` lists all 7 migrations (0000 to 0006), including 0005 and 0006. Migration 0007 (0.23.0, pickup merge) is not applied to production yet. Migration 0008 (0.26.0, buyer directory) is applied to local `le_nouette_dev` and `le_nouette_e2e`, and to production on 19 November 2026 (9 buyers backfilled). Production has migrations 0000 to 0006 and 0008 applied; 0007 is still unapplied there. Migration 0009 (0.28.0, batch stock) is applied to local `le_nouette_dev` and `le_nouette_e2e`, and to production on 10 December 2026 (see the 0.28.0 entry). Production now has migrations 0000 to 0006, 0008 and 0009; 0007 is still unapplied there. Local development uses `le_nouette_dev` via the gitignored `app/.env.development.local` (0.21.0); see [dev-workflow §5–6](./technical/dev-workflow.md).
 
 Status legend: ✅ BUILT · 🚧 PARTIAL · ⏳ BACKLOG
 
 ## Changelog
+
+### 0.31.0 (15 December 2026)
+
+- **Storefront visual redesign (storefront only; no behavior, DB, domain or i18n change).** Layout and classNames change in `app/src/components/storefront.tsx` and `storefront.module.css` (rewritten). Colors and tokens in `globals.css` are unchanged. See [changelog 0.31.0](./changelog.md), [storefront-experience §6.2](./product/storefront-experience.md#screen-1--pesan-le-nouette) and [ui-requirements §13.8](./technical/ui-requirements.md#138-storefront-layout-0310). **Verified:** `tsc`, lint, `npm test`, `npm run build`, `npm run e2e` 28/28 (the paused sold-out popup case passes); Playwright at 390, 320 and 1440, light and dark, on the shop, selected, details, validation error, success and tracking steps, with no horizontal overflow and no console errors. **Not verified:** the reviewer persona pass; the paused sold-out popup was not viewed after the redesign (only its inset top changed, 68px to 64px, to match the new header height); a real Android device. **Open (Low):** on desktop the hero is `position: sticky`, so Next logs a dev warning about `fill` images with a sticky parent.
 
 ### 0.30.5 (15 December 2026)
 

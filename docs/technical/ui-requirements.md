@@ -166,6 +166,22 @@ Delivery tracking timeline (0.16.0): delivery orders show an ordered four-step l
 
 Layout check (0.27.0): the popup is 50% of viewport height at 390px and 1440px. At 320x568 it is 61%, because the CTA label wraps. No clipping or overflow at 320px, 390px or 1440px, in light and dark, in ID and EN.
 
+### 13.8 Storefront layout (0.31.0)
+
+Visual redesign only. No behavior, DB, domain or i18n change. Colors and tokens in `app/src/app/globals.css` are unchanged, and the storefront keeps its wine palette.
+
+- **Header.** A left-aligned wordmark, and a right-side tools group: the Lacak button as a ghost pill, and the ID/EN switch as an underlined text toggle. Tap targets are 44px.
+- **Hero.** A compact inset, about 150px tall on mobile, so the promise card and both product cards sit near the first screen.
+- **Product cards.** A 3:4 photo, copy on top, price and stepper on one row, and a quiet stock line ("Sisa N", or "Habis" at 0). A selected card has a wine ring, a tint and a count badge on the photo. A sold-out card is dashed and desaturated, with a "Habis" pill.
+- **Sticky bar.** The total is 20px bold. Under 360px it is 16px and the arrow icon is hidden. The bar slides in once.
+- **Desktop (900px and up).** The shell is 1120px wide. On the shop step the hero is pinned left and the catalog sits right. On the details step the form sits left and a sticky summary sits right. The sticky bar floats as a 560px card.
+- **Details step.** Fulfillment choices are cards with icon tiles. Fields are grouped in one card with 48px inputs. A pay-note banner sits in the summary.
+- **Success.** A filled check badge, a dashed order-number pill and a green WhatsApp notice.
+- **Tracking.** Only the order id (display font) and the card gap changed.
+- **Motion.** One entrance animation per screen. It is disabled under `prefers-reduced-motion`.
+
+Layout check (0.31.0): viewed at 390px, 320px and 1440px, light and dark, on the shop, selected, details, validation error, success and tracking steps. No horizontal overflow and no console errors. Not verified: the reviewer persona pass, the e2e suite, and a real Android device.
+
 ## Founder OS theme (0.17.0)
 
 > **Mandatory reference:** the full token table, components, layout rules and the new-page checklist are in [Founder OS Design System](./founder-os-design-system.md). Follow it for every new Founder page or feature.

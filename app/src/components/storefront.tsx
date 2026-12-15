@@ -166,21 +166,23 @@ export function Storefront({ storeStatus, calendar, remaining }: { storeStatus: 
   return (
     <main className={styles.shell}>
       <header className={styles.header}>
-        {step === "details" || step === "tracking" ? <button className={styles.back} aria-label={t("back")} onClick={() => setStep(step === "tracking" ? prevStep : "shop")}><ArrowLeft size={20} /></button> : <span />}
+        {(step === "details" || step === "tracking") && <button className={styles.back} aria-label={t("back")} onClick={() => setStep(step === "tracking" ? prevStep : "shop")}><ArrowLeft size={20} /></button>}
         <Link href="/" className={styles.wordmark}>LE NOUETTE</Link>
-        <button className={styles.trackBtn} aria-label={t("trackOrders")} title={t("trackOrders")} onClick={() => { if (step !== "tracking") { setPrevStep(step); setStep("tracking"); } }}><Package size={20} /><span>{t("trackShort")}</span></button>
-        <div className={styles.locale} role="group" aria-label={t("langSwitch")}>
-          {(["ID", "EN"] as const).map((option) => (
-            <button key={option} aria-pressed={locale === option} className={locale === option ? styles.localeActive : ""} onClick={() => setLocale(option)}>{option}</button>
-          ))}
+        <div className={styles.tools}>
+          <button className={styles.trackBtn} aria-label={t("trackOrders")} title={t("trackOrders")} onClick={() => { if (step !== "tracking") { setPrevStep(step); setStep("tracking"); } }}><Package size={20} /><span>{t("trackShort")}</span></button>
+          <div className={styles.locale} role="group" aria-label={t("langSwitch")}>
+            {(["ID", "EN"] as const).map((option) => (
+              <button key={option} aria-pressed={locale === option} className={locale === option ? styles.localeActive : ""} onClick={() => setLocale(option)}>{option}</button>
+            ))}
+          </div>
         </div>
       </header>
 
       {step === "shop" && (
         <>
-          <div inert={paused}>
-          <section className={`${styles.hero} fade-up`}>
-            <Image src="/le-nouette/hero.png" alt="Le Nouette cheese sticks" fill priority quality={60} sizes="(max-width: 760px) 100vw, 760px" />
+          <div inert={paused} className={`${styles.shopGrid} fade-up`}>
+          <section className={styles.hero}>
+            <Image src="/le-nouette/hero.png" alt="Le Nouette cheese sticks" fill priority quality={60} sizes="(max-width: 899px) 100vw, 560px" />
             <div className={styles.heroShade} />
             <div className={styles.heroCopy}>
               <p>{t("eyebrow")}</p>
@@ -189,36 +191,39 @@ export function Storefront({ storeStatus, calendar, remaining }: { storeStatus: 
             </div>
           </section>
 
-          <section className={`${styles.catalog} fade-up-delay`} aria-labelledby="products-title">
+          <section className={styles.catalog} aria-labelledby="products-title">
             {!paused && <div className={styles.promise}><span>{t("openForOrders")}</span><strong>{t("readyEstimate", { date: readyLabel })}</strong></div>}
             <h2 id="products-title" className="display">{t("catalogTitle")}</h2>
-            {products.map((product, index) => (
-              <article className={`${styles.product} ${paused || remaining[product.id] <= 0 ? styles.productPaused : ""}`} key={product.id}>
-                <div className={`${styles.productVisual} ${index === 1 ? styles.pouchVisual : ""}`}>
-                  <Image src={productImage[product.id]} alt={`${product.name} ${t(`${product.id}Detail`)}`} fill quality={60} sizes="120px" />
+            {products.map((product) => (
+              <article className={`${styles.product} ${paused || remaining[product.id] <= 0 ? styles.productPaused : ""} ${qty[product.id] > 0 ? styles.productSelected : ""}`} key={product.id}>
+                <div className={styles.productVisual}>
+                  <Image src={productImage[product.id]} alt={`${product.name} ${t(`${product.id}Detail`)}`} fill quality={60} sizes="(max-width: 899px) 100px, 140px" />
+                  {qty[product.id] > 0 && <span key={qty[product.id]} className={styles.inCart} aria-hidden="true">{qty[product.id]}</span>}
                 </div>
                 <div className={styles.productCopy}>
                   <h3 className="display">{product.name}</h3>
                   <p className={styles.detail}>{t(`${product.id}Detail`)}</p>
-                  <p>{t(`${product.id}Blurb`)}</p>
-                  <strong>{formatRupiah(product.price)}</strong>
-                  <p className={styles.stock}>{remaining[product.id] > 0 ? t("stockLeft", { n: remaining[product.id] }) : t("stockOut")}{remaining[product.id] > 0 && qty[product.id] === remaining[product.id] && ` · ${t("stockMax", { n: remaining[product.id] })}`}</p>
+                  <p className={styles.blurb}>{t(`${product.id}Blurb`)}</p>
+                  <p className={`${styles.stock} ${remaining[product.id] <= 0 ? styles.stockOut : ""}`}>{remaining[product.id] > 0 ? t("stockLeft", { n: remaining[product.id] }) : t("stockOut")}{remaining[product.id] > 0 && qty[product.id] === remaining[product.id] && ` · ${t("stockMax", { n: remaining[product.id] })}`}</p>
                 </div>
-                <div className={styles.stepper} role="group" aria-label={t("quantityOf", { product: product.name })}>
-                  <button onClick={() => updateQty(product.id, -1)} disabled={qty[product.id] === 0} aria-disabled={qty[product.id] === 0} aria-label={t("decrease", { product: product.name })}><Minus size={16} /></button>
-                  <span
-                    role="spinbutton"
-                    tabIndex={0}
-                    aria-valuenow={qty[product.id]}
-                    aria-valuemin={0}
-                    aria-valuemax={remaining[product.id]}
-                    aria-live="polite"
-                    onKeyDown={(event) => {
-                      if (event.key === "ArrowUp") { event.preventDefault(); updateQty(product.id, 1); }
-                      if (event.key === "ArrowDown") { event.preventDefault(); updateQty(product.id, -1); }
-                    }}
-                  >{qty[product.id]}</span>
-                  <button className={styles.plus} disabled={paused || qty[product.id] >= remaining[product.id]} onClick={() => updateQty(product.id, 1)} aria-label={t("increase", { product: product.name })}><Plus size={16} /></button>
+                <div className={styles.productFoot}>
+                  <strong>{formatRupiah(product.price)}</strong>
+                  <div className={styles.stepper} role="group" aria-label={t("quantityOf", { product: product.name })}>
+                    <button onClick={() => updateQty(product.id, -1)} disabled={qty[product.id] === 0} aria-disabled={qty[product.id] === 0} aria-label={t("decrease", { product: product.name })}><Minus size={16} /></button>
+                    <span
+                      role="spinbutton"
+                      tabIndex={0}
+                      aria-valuenow={qty[product.id]}
+                      aria-valuemin={0}
+                      aria-valuemax={remaining[product.id]}
+                      aria-live="polite"
+                      onKeyDown={(event) => {
+                        if (event.key === "ArrowUp") { event.preventDefault(); updateQty(product.id, 1); }
+                        if (event.key === "ArrowDown") { event.preventDefault(); updateQty(product.id, -1); }
+                      }}
+                    >{qty[product.id]}</span>
+                    <button className={styles.plus} disabled={paused || qty[product.id] >= remaining[product.id]} onClick={() => updateQty(product.id, 1)} aria-label={t("increase", { product: product.name })}><Plus size={16} /></button>
+                  </div>
                 </div>
               </article>
             ))}
@@ -247,7 +252,7 @@ export function Storefront({ storeStatus, calendar, remaining }: { storeStatus: 
       )}
 
       {step === "details" && (
-        <form id="checkout" noValidate className={`${styles.formPage} fade-up`} onSubmit={onSubmit}>
+        <form id="checkout" noValidate className={`${styles.checkoutGrid} fade-up`} onSubmit={onSubmit}>
           <div className={styles.pageIntro}>
             <span>{t("yourOrder")}</span>
             <h1 className="display">{t("fulfillmentQuestion")}</h1>
@@ -270,7 +275,7 @@ export function Storefront({ storeStatus, calendar, remaining }: { storeStatus: 
             <label>{t("note")}<textarea rows={2} maxLength={180} placeholder={t("notePlaceholder")} {...field("note")} /></label>
             <label className={styles.remember}><input type="checkbox" checked={remember} onChange={(event) => toggleRemember(event.target.checked)} /> {t("remember")}</label>
           </div>
-          {error && <p role="alert" className={styles.payNote}>{error}</p>}
+          {error && <p role="alert" className={`${styles.payNote} ${styles.formError}`}>{error}</p>}
           <OrderSummary t={t} qty={qty} total={total} delivery={fulfillment === "DELIVERY"} />
         </form>
       )}
@@ -340,7 +345,7 @@ function OrderSummary({ t, qty, total, delivery, compact = false }: { t: (key: K
       <h2>{t("summaryTitle")}</h2>
       {products.filter((product) => qty[product.id] > 0).map((product) => <div key={product.id} className={styles.summaryItem}><div className={styles.summaryThumb}><Image src={productImage[product.id]} alt={product.name} fill quality={60} sizes="52px" /></div><span className={styles.summaryName}>{qty[product.id]} × {product.name}<small>{t(`${product.id}Detail`)}</small></span><strong>{formatRupiah(qty[product.id] * product.price)}</strong></div>)}
       <div className={styles.total}><span>{t("total")}</span><strong>{formatRupiah(total)}</strong></div>
-      <p className={styles.payNote}>{delivery ? t("payOnDelivery") : t("payOnReceipt")}</p>
+      <p className={`${styles.payNote} ${styles.payBanner}`}>{delivery ? t("payOnDelivery") : t("payOnReceipt")}</p>
     </div>
   );
 }

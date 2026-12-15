@@ -41,6 +41,8 @@
 
 **Implementation: ✅ BUILT** — Sticky bottom remains fixed and responsive; header uses `position: sticky` with `overflow-x: clip` on the body to prevent scroll-container collapse. All step transitions (shop → details, details → success, tracking toggle) scroll the viewport to top to ensure primary content is visible.
 
+**Implementation: ✅ BUILT** (0.31.0) — Visual layout only. Compact inset hero (about 150px on mobile); left-aligned wordmark with a right-side tools group (Lacak ghost pill, ID/EN text toggle); product cards with a 3:4 photo, price and stepper on one row, a stock line, and selected and sold-out states; sticky bar total at 20px bold; on desktop (900px and up), hero left and catalog right. See [ui-requirements §13.8](../technical/ui-requirements.md#138-storefront-layout-0310).
+
 #### Screen 2 — Fulfillment and identity
 
 Canonical fulfillment options:
@@ -62,6 +64,8 @@ Fields:
 
 **Implementation: ✅ BUILT** — Form uses `noValidate` (disables browser validation) with custom inline field error messages. Validation rules: name required, WhatsApp format validated via regex pattern, delivery address required only when Delivery fulfillment is selected. Errors appear only after submission attempt and clear as user types in the field. On submission with errors, the form focuses and scrolls to the first invalid field. Order item display shows thumbnail (52px), product name, size detail (e.g., "125g · Jar"), and line total.
 
+**Implementation: ✅ BUILT** (0.31.0) — Visual layout only. Fulfillment choices are cards with icon tiles; the fields sit in one card with 48px inputs; on desktop (900px and up) the form is on the left and a sticky order summary on the right, with a pay-note banner in the summary. See [ui-requirements §13.8](../technical/ui-requirements.md#138-storefront-layout-0310).
+
 Show the calculated ready date before the customer submits the order. Display order items, total, and **Bayar saat pesanan diterima**. Primary action: **Buat Pesanan** (price shown in summary above, not in button label for mobile fit).
 
 #### Screen 3 — Confirmation
@@ -82,6 +86,8 @@ Show:
 **Implementation: 🚧 PARTIAL** — the QRIS action currently displays a static placeholder image (`storefront.tsx`); tapping it never changes payment status, matching the spec's own note that a static QRIS display does not automatically confirm payment (§11.1), but real image artwork and any confirmation UX are not finished. A share-invite button ('Ajak teman'/'Invite friends') is implemented below the QRIS section; it uses navigator.share with a wa.me fallback and sends a plain origin link. See [implementation-status.md](../implementation-status.md).
 
 **Implementation: ✅ BUILT** — Customer order tracking: **Lacak** button in storefront header opens a tracking view. Orders stored locally on customer's phone in localStorage (`le-nouette:orders`, max 20 newest first) as `{id, token}` pairs. Status fetched on-demand via read-only server action `trackOrdersAction` only when tracking view opens or customer manually refreshes (no polling). Lookup matches both order id and secret 128-bit `public_token`; bad token returns not-found. Response is customer-safe projection only (`toCustomerView`): id, status, fulfillment, ready dates, items (name/qty), total, isPaid, timestamps (including `createdAt`) — never WhatsApp, address, note, or payment details. Success page includes an inline tracking hint to make order status checking discoverable.
+
+**Implementation: ✅ BUILT** (0.31.0) — Visual layout only. The success screen uses a filled check badge, a dashed order-number pill and a green WhatsApp notice. Tracking changed only the order id (display font) and the card gap. See [ui-requirements §13.8](../technical/ui-requirements.md#138-storefront-layout-0310).
 
 **Implementation: ✅ BUILT** (0.16.0) — Delivery tracking shows a four-step timeline (Pesanan diterima → Dikemas → Sedang diantar → Selesai) with the date and time of each completed step, the current step marked `aria-current="step"`, and a single "Dibatalkan {date}" line for cancelled orders. The status chip reads "Siap dikirim" for a ready delivery order not yet dispatched. Unpaid delivery orders show "Bayar saat pesanan diterima" until completion (the earlier pay-before-delivery note was removed; see [decisions-and-deferred §23](../technical/decisions-and-deferred.md#23-open-follow-ups-from-order-flow-review-0150)). Pickup tracking is unchanged. The tracking total uses the neutral text colour in dark mode. See [implementation-status.md](../implementation-status.md).
 

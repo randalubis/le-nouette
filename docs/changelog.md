@@ -4,6 +4,23 @@
 
 Merged, deduplicated history from the former `le-nouette-product-operating-specification.md` (§18) and `le-nouette-v1-technical-specification.md` (§23), which tracked the same dated decisions from two angles. Entries below combine both perspectives into one line per decision where they described the same change.
 
+### 0.31.0 — 15 December 2026
+
+- **Storefront visual redesign (no behavior, DB, domain or i18n change).** The customer storefront gets a new layout and styling. Colors and tokens in `globals.css` are unchanged, and the storefront keeps its wine palette.
+  - **Mobile first screen.** A compact inset hero (about 150px) puts the promise card and both product cards near the first screen. The header has a left-aligned wordmark and a right-side group: a ghost "Lacak" pill and an underlined ID/EN text toggle. Every tap target is 44px.
+  - **Product cards.** A 3:4 photo sits under the name and copy, and the price and stepper share one row. A quiet stock line shows "Sisa N", or "Habis" at 0. A selected card has a wine ring, a tint and a count badge on the photo. A sold-out card is dashed and desaturated, with a "Habis" pill.
+  - **Sticky bar.** The total is 20px bold, or 16px under 360px, where the arrow icon is also hidden. The bar slides in once.
+  - **Desktop (900px and up).** The shell is 1120px wide. On the shop step the hero is pinned left and the catalog sits right. On the details step the form sits left and a sticky summary sits right. The sticky bar floats as a 560px card.
+  - **Details step.** Fulfillment choices are cards with icon tiles. Fields are grouped in one card with 48px inputs. A pay-note banner sits in the summary.
+  - **Success.** A filled check badge, a dashed order-number pill and a green WhatsApp notice.
+  - **Tracking.** Only the order id (display font) and the card gap changed.
+  - **Motion.** One entrance animation per screen. It is disabled under `prefers-reduced-motion`.
+  - **Paused sold-out popup.** Only its inset top changed, from 68px to 64px, to match the new header height.
+  - **Files.** `app/src/components/storefront.tsx` (JSX structure and classNames only: a `.tools` group in the header, restructured product cards, and a `.checkoutGrid` wrapper on the details step) and `app/src/components/storefront.module.css` (rewritten). Spokes: [storefront-experience §6.2](./product/storefront-experience.md) and [ui-requirements §13.8](./technical/ui-requirements.md).
+  - **Migration.** None.
+  - **Verified.** `tsc`, lint, `npm test` and `npm run build` pass. Playwright at 390, 320 and 1440, light and dark, on the shop, selected, details, validation error, success and tracking steps: no horizontal overflow and no console errors.
+  - **Verified also:** `npm run e2e` 28/28. **Not verified.** The reviewer persona pass; the paused sold-out popup was not viewed after the redesign (its e2e case passes); a real Android device.
+
 ### 0.30.5 — 15 December 2026
 
 - **Production timeouts: database connections moved to the session pooler.** Production `DATABASE_URL` points at Supabase's transaction pooler (Supavisor, `aws-0-ap-southeast-1.pooler.supabase.com:6543`). postgres-js pipelines queries on one connection. `max_pipeline: 1` from 0.30.2 did not stop this: postgres-js does not count the active query in `sent`, so a second query still goes out while the first is in flight. With `max: 3` and `loadState`'s 10 parallel reads, pipelining was constant.
