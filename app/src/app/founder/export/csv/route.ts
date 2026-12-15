@@ -6,6 +6,7 @@ import { jakartaNow } from "@/lib/domain/schedule";
 import { FOUNDER_SESSION_COOKIE } from "@/lib/founder-auth";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 export async function GET(request: NextRequest) {
   // Defence in depth: proxy.ts already gates /founder/*, re-verify here.

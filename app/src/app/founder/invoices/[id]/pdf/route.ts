@@ -5,6 +5,7 @@ import { FOUNDER_SESSION_COOKIE } from "@/lib/founder-auth";
 import { renderInvoicePdf } from "@/lib/invoice-pdf";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 export const runtime = "nodejs";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {

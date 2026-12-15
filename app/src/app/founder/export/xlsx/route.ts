@@ -7,6 +7,7 @@ import { exportAuthError } from "@/lib/export-guard";
 import { FOUNDER_SESSION_COOKIE } from "@/lib/founder-auth";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 export const runtime = "nodejs";
 
 export async function GET(request: NextRequest) {

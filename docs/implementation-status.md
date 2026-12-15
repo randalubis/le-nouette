@@ -10,6 +10,10 @@ Status legend: ✅ BUILT · 🚧 PARTIAL · ⏳ BACKLOG
 
 ## Changelog
 
+### 0.30.4 (15 December 2026)
+
+- **Open (High): production timeouts, cause not found.** Production pages hit "Task timed out after 300 seconds" in bursts, including on 0.30.3. `app/src/app/layout.tsx` and the three route handlers under `/founder/export/*` and `/founder/invoices/[id]/pdf` now set `maxDuration` 30, and `app/src/lib/db/client.ts` has a temporary `[db-watch]` diagnostic to remove after the fix. See [changelog 0.30.4](./changelog.md). **Verified:** locally only (`tsc`, lint, 90 unit tests, `npm run build`, watchdog against `le_nouette_dev`); `npm run e2e` 28/28. **Not verified:** production. A `[db-watch]` line points at the pooler; a timeout with no such line points at the app or the pool queue.
+
 ### 0.30.3 (15 December 2026)
 
 - **Open (High): tabs stall after the Invoice tab is opened first (production only).** `app/src/lib/db/client.ts` now caps the pool at 3 connections per instance with a 10s idle and connect timeout, on top of `max_pipeline: 1`. See [changelog 0.30.3](./changelog.md). **Verified:** locally only (`tsc`, lint, 90 tests, e2e 28/28, headless UAT on a production build, 40-request burst). **Not verified:** production; the cause (pooler exhaustion) is inferred, not proven.
