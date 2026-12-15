@@ -113,8 +113,9 @@ See [implementation-status.md](../implementation-status.md).
 - Sent once per newly created order over the Telegram Bot API `sendMessage`. A retried submit with a duplicate `idempotencyKey` does not send again.
 - Message content: order id, customer **first name only**, item count, total (Rp), pickup or delivery, ready date. Never phone, address or customer note (third-party service).
 - No founder link line; the codebase has no site-URL env.
-- Silent no-op unless both `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are set. Timeout 5 seconds. Failures are logged without the token and never throw, so they cannot block or roll back order creation.
-- No migration and no retry queue. Cancel and payment pings, retries, and a cron reminder are backlog.
+- Silent no-op unless both `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are set. Timeout 5 seconds. One retry (0.30.7) on a timeout, a network error, HTTP 429 or 5xx; other 4xx responses are not retried. Failures are logged without the token (`Telegram notify failed (try N)`) and never throw, so they cannot block or roll back order creation.
+- Trade-off of the retry: if Telegram delivered the first message but replied late, the founder gets a duplicate alert.
+- No migration and no retry queue; the one retry runs inline. Cancel and payment pings, a retry queue, and a cron reminder are backlog.
 
 ## 17. Reporting definitions
 

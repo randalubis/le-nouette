@@ -8,19 +8,19 @@ import * as op from "@/lib/domain/operations";
 // mutation untouched even though it isn't part of the declared `Reservation` type.
 export type LoadedReservation = op.Reservation & { dbId: number };
 
+// Sequential on purpose: a transaction has one connection, and node-postgres warns (pg@9 will throw) when one client
+// gets a query while another is still running. The tables are small, so ten round trips cost little.
 export async function loadState(executor: Db | Tx): Promise<op.State> {
-  const [orderRows, itemRows, paymentRows, movementRows, reservationRows, calendarRows, storeRow, auditRows, readyRows, batchRows] = await Promise.all([
-    executor.select().from(schema.orders).orderBy(schema.orders.createdAt),
-    executor.select().from(schema.orderItems).orderBy(schema.orderItems.id),
-    executor.select().from(schema.payments).orderBy(schema.payments.at),
-    executor.select().from(schema.movements).orderBy(schema.movements.at),
-    executor.select().from(schema.reservations).orderBy(schema.reservations.id),
-    executor.select().from(schema.calendarDates),
-    executor.select().from(schema.storeStatus),
-    executor.select().from(schema.auditEvents).orderBy(schema.auditEvents.at),
-    executor.select().from(schema.readyProductMovements),
-    executor.select().from(schema.batchStock),
-  ]);
+  const orderRows = await executor.select().from(schema.orders).orderBy(schema.orders.createdAt);
+  const itemRows = await executor.select().from(schema.orderItems).orderBy(schema.orderItems.id);
+  const paymentRows = await executor.select().from(schema.payments).orderBy(schema.payments.at);
+  const movementRows = await executor.select().from(schema.movements).orderBy(schema.movements.at);
+  const reservationRows = await executor.select().from(schema.reservations).orderBy(schema.reservations.id);
+  const calendarRows = await executor.select().from(schema.calendarDates);
+  const storeRow = await executor.select().from(schema.storeStatus);
+  const auditRows = await executor.select().from(schema.auditEvents).orderBy(schema.auditEvents.at);
+  const readyRows = await executor.select().from(schema.readyProductMovements);
+  const batchRows = await executor.select().from(schema.batchStock);
 
   const itemsByOrder = new Map<string, op.OrderItem[]>();
   for (const row of itemRows) {

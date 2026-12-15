@@ -16,15 +16,21 @@ export async function notifyNewOrder(order: Parameters<typeof formatNewOrderMess
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) return;
-  try {
-    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ chat_id: chatId, text: formatNewOrderMessage(order) }),
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!res.ok) console.error(`Telegram notify failed: HTTP ${res.status}`);
-  } catch (e) {
-    console.error("Telegram notify failed:", e instanceof Error ? e.name : "error"); // never log the URL (contains token)
+  // One retry on a timeout, network error, 429 or 5xx: a missed alert is worse than a rare duplicate
+  // (a late reply can mean Telegram already delivered the first try).
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ chat_id: chatId, text: formatNewOrderMessage(order) }),
+        signal: AbortSignal.timeout(5000),
+      });
+      if (res.ok) return;
+      console.error(`Telegram notify failed (try ${attempt}): HTTP ${res.status}`);
+      if (res.status !== 429 && res.status < 500) return;
+    } catch (e) {
+      console.error(`Telegram notify failed (try ${attempt}):`, e instanceof Error ? e.name : "error"); // never log the URL (contains token)
+    }
   }
 }
