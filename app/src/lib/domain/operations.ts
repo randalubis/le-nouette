@@ -129,6 +129,8 @@ export const soldInBatch = (state: State, productId: ProductId) => {
     .reduce((sum, i) => sum + i.quantity, 0);
 };
 export const batchRemaining = (state: State, productId: ProductId) => state.batchStock[productId].quota - soldInBatch(state, productId);
+// True when no product can be ordered (quota 0 or sold out). The storefront then shows the sold-out popup whatever the stored status says.
+export const allSoldOut = (state: State) => products.every((p) => batchRemaining(state, p.id) <= 0);
 
 export const findOrder = (state: State, id: string) => state.orders.find((order) => order.id === id) ?? fail(`Pesanan ${id} tidak ditemukan.`);
 
@@ -405,7 +407,7 @@ export function setStoreStatus(state: State, status: State["storeStatus"], now: 
 
 // Shared by createOrder and the founder's batch edits, so the stored status never says OPEN while every product is at 0.
 function pauseIfSoldOut(state: State, now: Date): State {
-  if (state.storeStatus === "PAUSED" || !products.every((p) => batchRemaining(state, p.id) <= 0)) return state;
+  if (state.storeStatus === "PAUSED" || !allSoldOut(state)) return state;
   return { ...state, storeStatus: "PAUSED", audit: [...state.audit, { at: now.toISOString(), action: "AUTO_PAUSED_SOLD_OUT" }] };
 }
 

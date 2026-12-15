@@ -144,6 +144,8 @@ Title and subtitle on the left, optional middle, trailing value or chip on the r
 
 `.panel` plus `.panelHeader` (title 17px, caption 13px muted, optional `.textLink` on the right). All dashboard sections are panels.
 
+- **`.headerActions` (0.31.1):** two buttons in a panel header, in a wrapping flex row with an 8px gap. The Kalender store-status panel uses it for "Isi stok batch" (primary) and "Jeda pemesanan" (quiet). Use it for any panel header with two actions instead of a new class. Each button keeps the 44px target.
+
 ### 7.7 Order card
 
 Head row (ID plus payment chip), customer name, items, meta row (place, ready date, dispatch), optional referral and address hints, footer total (17px, right), then `.cardActions`. `.cardActions` is a wrapping flex row. The primary button is full width and renders first (`order: -1`). Quiet buttons pair two per row. The WhatsApp link (`.waRow`, order 98) comes after them and the text-link footer (`.cardFoot`, order 99) comes last. Worst case is three button rows (primary; quiet pair such as dispatch/complete plus Buat Invoice; Kirim WhatsApp) plus the footer. Do not add a fourth button row. "Buat Invoice" is a text link in the footer row (`.cardFoot`, order 99), left-aligned and wrapping; there is no right-aligned destructive link. On desktop, Siap Diserahkan cards span three grid rows with `subgrid` (body, total, actions) so they line up; the flex layout is the fallback (not exercised in review). `.orderHead` has `min-height: 26px` so cards without a badge still align.
@@ -160,6 +162,8 @@ Dark hero (`--hero-bg`) with the big figure on the left and a side column of tra
 
 Seven-column grid, 44px day buttons, 12px radius. States: **closed** (filled primary), **today** (2px inset ring), **pending** (2px dashed), **past/disabled** (muted text, no opacity). Legend below, month navigation with two icon buttons. Always show state with a shape or text, not color alone. Day buttons are 44px; at 320px they measure 39px (accepted exception, section 8.1).
 
+**Store-status panel (0.31.1).** The panel beside the calendar, in `founder-boards.tsx`, shows the store status as a chip in its heading. The chip reads "Dijeda" (danger) when the store is paused, "Buka · stok habis" (danger) when the store is OPEN and every product is at 0 remaining, and "Buka" (safe) otherwise. The sold-out case has its own copy and header actions (§7.6 `.headerActions`). The Beranda banner is in §7.12.
+
 ### 7.11 Forms and tables (`invoice.module.css`)
 
 - Fields: label above, input min 44px, 12px radius, `--control` border, canvas background, 15px text. Placeholders are examples, never the label.
@@ -174,6 +178,9 @@ Seven-column grid, 44px day buttons, 12px radius. States: **closed** (filled pri
 ### 7.12 Alerts and banners
 
 Warning box (`.alertBox`, warn tokens) for non-blocking caveats; danger status banner for store-paused style states with a link to fix it. Alert text must carry its own color token (`--danger-fg` or `--warn-fg`) so it stays readable in dark.
+
+- **Beranda sold-out banner (0.31.1).** When the store is OPEN and every product is at 0 remaining, `PackingPanel` (`packing-panel.tsx`) shows a danger status banner with the same pattern as "Pemesanan sedang dijeda": a 16px warning icon, the text "Semua produk habis. Pelanggan melihat layar Habis." and a link "Isi stok batch" to Stok.
+- **`.nowrap` (0.31.1):** `white-space: nowrap` on a short fix link inside a wrapping banner, so the link stays on one line. It is defined in `founder.module.css`. `invoice.module.css` has its own copy for the invoice list. Use it for a short link only, never for running text.
 
 ### 7.13 Empty and done states
 

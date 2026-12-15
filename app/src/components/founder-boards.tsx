@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { CaretLeft, CaretRight, WarningCircle } from "@phosphor-icons/react";
 import { useEffect, useState, useTransition } from "react";
 import { formatAvailable, formatQuantity, formatRupiah, formatShortage, products, SUPPLIER_PACK, type ItemId, type ProductId } from "@/lib/domain/catalog";
@@ -331,6 +332,7 @@ export function AvailabilityBoard({ session }: { session: op.State }) {
   });
   const upcoming = Object.entries(session.calendar).filter(([d]) => d >= today()).sort();
   const paused = session.storeStatus === "PAUSED";
+  const soldOut = !paused && op.allSoldOut(session); // open, but the storefront shows the sold-out popup
 
   return (
     <>
@@ -338,8 +340,11 @@ export function AvailabilityBoard({ session }: { session: op.State }) {
       <div className={styles.calCol}>
       <section className={styles.panel}>
         <div className={styles.panelHeader}>
-          <div><h2><span className={`status ${paused ? "status-danger" : "status-safe"}`}>{paused ? "Dijeda" : "Buka"}</span> Status toko</h2><p>{paused ? "Pesanan baru ditolak. Pesanan yang ada tetap berjalan." : "Toko menerima pesanan. Tanggal tertutup dilewati otomatis."}</p></div>
-          <button className={`btn ${paused ? "btn-primary" : "btn-quiet"}`} disabled={isPending} onClick={() => act("store", () => setStoreStatusAction(paused ? "OPEN" : "PAUSED"))}>{lbl("store", paused ? "Buka pemesanan" : "Jeda pemesanan")}</button>
+          <div><h2><span className={`status ${paused || soldOut ? "status-danger" : "status-safe"}`}>{paused ? "Dijeda" : soldOut ? "Buka · stok habis" : "Buka"}</span> Status toko</h2><p>{paused ? "Pesanan baru ditolak. Pesanan yang ada tetap berjalan." : soldOut ? "Semua produk habis. Pelanggan melihat layar Habis sampai stok batch diisi." : "Toko menerima pesanan. Tanggal tertutup dilewati otomatis."}</p></div>
+          <div className={styles.headerActions}>
+            {soldOut && <Link href="/founder/stock" className="btn btn-primary">Isi stok batch</Link>}
+            <button className={`btn ${paused ? "btn-primary" : "btn-quiet"}`} disabled={isPending} onClick={() => act("store", () => setStoreStatusAction(paused ? "OPEN" : "PAUSED"))}>{lbl("store", paused ? "Buka pemesanan" : "Jeda pemesanan")}</button>
+          </div>
         </div>
       </section>
 

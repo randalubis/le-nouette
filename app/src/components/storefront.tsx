@@ -182,7 +182,7 @@ export function Storefront({ storeStatus, calendar, remaining }: { storeStatus: 
         <>
           <div inert={paused} className={`${styles.shopGrid} fade-up`}>
           <section className={styles.hero}>
-            <Image src="/le-nouette/hero.png" alt="Le Nouette cheese sticks" fill priority quality={60} sizes="(max-width: 899px) 100vw, 560px" />
+            <div className={styles.heroImg}><Image src="/le-nouette/hero.png" alt="Le Nouette cheese sticks" fill priority quality={60} sizes="(max-width: 899px) 100vw, 560px" /></div>
             <div className={styles.heroShade} />
             <div className={styles.heroCopy}>
               <p>{t("eyebrow")}</p>

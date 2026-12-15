@@ -22,6 +22,7 @@ export function DashboardSummary({ session }: { session: op.State }) {
   return (
     <>
       {session.storeStatus === "PAUSED" && <p className={`status status-danger ${styles.banner}`}><WarningCircle size={16} /> Pemesanan sedang dijeda. <Link href="/founder/availability">Buka kalender</Link></p>}
+      {session.storeStatus === "OPEN" && op.allSoldOut(session) && <p className={`status status-danger ${styles.banner}`}><WarningCircle size={16} /> Semua produk habis. Pelanggan melihat layar Habis. <Link href="/founder/stock" className={styles.nowrap}>Isi stok batch</Link></p>}
       {allClear ? <p className={styles.batchDone}><CheckCircle size={16} weight="fill" /> Semua beres hari ini</p> : <section className={styles.metricGrid}>
         {nextBatch && <MetricCard variant="hero" href="/founder/availability" label="Batch packing berikutnya" value={formatDate(nextBatch, "short")} hint="Cut-off harian 18.00 WIB" />}
         <MetricCard href="/founder/orders" label="Pesanan aktif" value={active.length} hint={`${active.filter((o) => o.status === "NEEDS_PREPARATION").length} perlu disiapkan`} />

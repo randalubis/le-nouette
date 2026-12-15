@@ -527,3 +527,10 @@ test("batch stock: founder edits that leave every product at 0 pause the store",
   const open = op.startNewBatch(op.withQuota(op.emptyState(), 2), "milieu", 0, now);
   assert.equal(open.storeStatus, "OPEN"); // grande still has 2
 });
+
+test("allSoldOut: true only when no product has batch stock left", () => {
+  assert.equal(op.allSoldOut(op.emptyState()), true); // every quota 0
+  assert.equal(op.allSoldOut(op.withQuota(op.emptyState(), 5)), false);
+  const one = op.withQuota(op.emptyState(), 0);
+  assert.equal(op.allSoldOut({ ...one, batchStock: { ...one.batchStock, milieu: { ...one.batchStock.milieu, quota: 1 } } }), false);
+});

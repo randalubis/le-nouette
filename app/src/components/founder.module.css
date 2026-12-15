@@ -406,3 +406,8 @@
   .content > :nth-child(3) { animation-delay: 100ms; }
   .content > :nth-child(n+4) { animation-delay: 150ms; }
 }
+
+/* Keeps a short fix link ("Isi stok batch") on one line inside a wrapping banner. */
+/* .headerActions: two buttons in a panel header (Kalender store status when sold out). */
+.nowrap { white-space: nowrap; }
+.headerActions { display: flex; flex-wrap: wrap; gap: 8px; }
