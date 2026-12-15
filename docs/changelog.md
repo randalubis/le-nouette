@@ -4,9 +4,11 @@
 
 Merged, deduplicated history from the former `le-nouette-product-operating-specification.md` (§18) and `le-nouette-v1-technical-specification.md` (§23), which tracked the same dated decisions from two angles. Entries below combine both perspectives into one line per decision where they described the same change.
 
-### 0.30.1 — 15 December 2026
+### 0.30.2 — 15 December 2026
 
-- **Temporary diagnostic for the production invoice page:** `/founder/invoices` throws `Cannot read properties of undefined (reading 'toISOString')` in production only (Vercel runtime log, since the 0.29.0 deploy). The production `invoices` table matches `schema.ts` and its rows are valid, and the production build renders the page correctly against the local dev database. `listInvoices` in `app/src/lib/db/invoices.ts` now catches that failure, logs the generated SQL, the raw row keys and value types and `issued_at`/`paid_at` (`[listInvoices diag]`), and rethrows. Behavior is otherwise unchanged. To be removed once the cause is found. Related: `/founder/stock` and `/founder/finance` timed out after 300s on 15 December (first timeout seen 23 September); cause unknown.
+- **Production crash fix: one query per database connection at a time.** On 15 December, `/founder/invoices` and `/founder/availability` threw `reading 'toISOString'` / `a.toISOString is not a function` in Drizzle's date mapper, and `/founder/stock` and `/founder/finance` timed out after 300s. The production `invoices` table and data were valid, and the production build rendered correctly against a local database. A temporary diagnostic (0.30.1) never fired, which showed the failure was in `getState()`, not in the invoice query. postgres-js pipelines up to 100 queries down one connection (`max_pipeline` 100), `loadState` fires 10 reads at once, and Supabase's transaction pooler (Supavisor) cannot track pipelined queries, so rows came back with missing or mis-typed columns and some queries never answered. `app/src/lib/db/client.ts` now sets `max_pipeline: 1`; the option works at runtime but is missing from postgres-js's typings, hence a cast. The 0.30.1 diagnostic was removed.
+  - **Verified locally:** `tsc`, lint, 90 unit tests, `npm run build`, `npm run e2e` 28/28; `max_pipeline` reads back as 1. **Not verified:** that production is fixed. The failure only occurs through the pooler, so confirm by opening Invoice, Kalender, Stok and Keuangan on the live site and checking Vercel runtime errors.
+  - **e2e:** the logout test now waits for the loading skeleton to disappear. The skeleton (0.30.0) draws a real Keluar button that is not hydrated yet, so the click could be lost (1 of 2 runs failed before the wait; 3 of 3 passed after).
 
 ### 0.30.0 — 15 December 2026
 

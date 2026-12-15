@@ -80,25 +80,6 @@ export async function getInvoice(id: number): Promise<InvoiceRow | null> {
 }
 
 // List omits the company snapshot (carries the logo) - select only what the table needs.
-const listQuery = () =>
+export const listInvoices = () =>
   db.select({ id: invoices.id, number: invoices.number, orderId: invoices.orderId, buyerName: invoices.buyerName, issuedAt: invoices.issuedAt, total: invoices.total, paidAt: invoices.paidAt, paidMethod: invoices.paidMethod, orderPaymentId: invoices.orderPaymentId })
     .from(invoices).orderBy(desc(invoices.id));
-
-// TEMP diagnostic (0.30.1): production throws "reading 'toISOString'" while mapping this query. On failure, log what the
-// driver really returns, then rethrow. Remove once the cause is found.
-export async function listInvoices() {
-  try {
-    return await listQuery();
-  } catch (e) {
-    try {
-      const raw = await db.execute(sql.raw(listQuery().toSQL().sql));
-      const first = raw[0] as Record<string, unknown> | undefined;
-      console.error("[listInvoices diag]", JSON.stringify({
-        err: String(e), sql: listQuery().toSQL().sql, rows: raw.length, keys: first ? Object.keys(first) : null,
-        types: first ? Object.fromEntries(Object.entries(first).map(([k, v]) => [k, v === null ? "null" : typeof v])) : null,
-        issued_at: first?.issued_at ?? null, paid_at: first?.paid_at ?? null,
-      }));
-    } catch (e2) { console.error("[listInvoices diag] raw query failed", String(e2)); }
-    throw e;
-  }
-}

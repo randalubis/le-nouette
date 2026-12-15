@@ -82,6 +82,7 @@ test("login, board, WhatsApp link, mark paid, export, logout", async ({ page }) 
 
   // logout
   await page.goto("/founder");
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0); // the loading skeleton draws a real Keluar button that is not hydrated yet
   const menu = page.getByLabel("Menu akun dan unduh data");
   const logout = page.getByRole("button", { name: "Keluar" }).filter({ visible: true });
   // /founder streams a loading skeleton first and the menu needs hydration; wait, then open the avatar menu on mobile if still closed

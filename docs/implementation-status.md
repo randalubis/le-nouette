@@ -10,9 +10,9 @@ Status legend: ✅ BUILT · 🚧 PARTIAL · ⏳ BACKLOG
 
 ## Changelog
 
-### 0.30.1 (15 December 2026)
+### 0.30.2 (15 December 2026)
 
-- **Open (High): production `/founder/invoices` crashes** with `reading 'toISOString'` from Drizzle's date mapper; stock and finance also timed out at 300s. A temporary `[listInvoices diag]` log in `listInvoices` (`app/src/lib/db/invoices.ts`) is deployed to capture the raw row shape. **Verified:** `tsc`, lint, 90 unit tests, and the raw-query path against `le_nouette_dev`. **Not verified:** the cause, and the diagnostic's output in production. Remove the diagnostic with the fix.
+- **Production crash fix, awaiting confirmation (High):** `/founder/invoices` and `/founder/availability` crashed in Drizzle's date mapper and `/founder/stock` and `/founder/finance` timed out, caused by postgres-js pipelining queries through Supabase's transaction pooler. `app/src/lib/db/client.ts` now sets `max_pipeline: 1`. See [changelog 0.30.2](./changelog.md). **Verified:** `tsc`, lint, 90 unit tests, build, `npm run e2e` 28/28 locally. **Not verified:** production; the fault only reproduces through the pooler. If errors continue, switch `DATABASE_URL` to Supabase's session pooler or direct connection.
 
 ### 0.30.0 (15 December 2026)
 
