@@ -21,8 +21,8 @@ export function DashboardSummary({ session }: { session: op.State }) {
 
   return (
     <>
-      {session.storeStatus === "PAUSED" && <p className={`status status-danger ${styles.banner}`}><WarningCircle size={15} /> Pemesanan sedang dijeda. <Link href="/founder/availability">Buka kalender</Link></p>}
-      {allClear ? <p className={styles.batchDone}><CheckCircle size={18} weight="fill" /> Semua beres hari ini</p> : <section className={styles.metricGrid}>
+      {session.storeStatus === "PAUSED" && <p className={`status status-danger ${styles.banner}`}><WarningCircle size={16} /> Pemesanan sedang dijeda. <Link href="/founder/availability">Buka kalender</Link></p>}
+      {allClear ? <p className={styles.batchDone}><CheckCircle size={16} weight="fill" /> Semua beres hari ini</p> : <section className={styles.metricGrid}>
         {nextBatch && <MetricCard variant="hero" href="/founder/availability" label="Batch packing berikutnya" value={formatDate(nextBatch, "short")} hint="Cut-off harian 18.00 WIB" />}
         <MetricCard href="/founder/orders" label="Pesanan aktif" value={active.length} hint={`${active.filter((o) => o.status === "NEEDS_PREPARATION").length} perlu disiapkan`} />
         <MetricCard href="/founder/finance" label="Omzet bulan ini" value={formatRupiah(revenue)} hint="Pesanan selesai" />
@@ -35,13 +35,13 @@ export function DashboardSummary({ session }: { session: op.State }) {
           <div className={styles.panelHeader}><div><h2>Perlu perhatian</h2><p>Tindakan yang disarankan hari ini</p></div></div>
           <div className={styles.attentionList}>
             {lowStock.length > 2 && (
-              <div className={styles.attention}><span className={`${styles.attnIcon} ${styles.warn}`} aria-hidden><Package size={20} /></span><Link href="/founder/stock"><strong>{lowStock.length} bahan di bawah ambang</strong></Link><span>{lowStock.map((item) => `${item.name} ${formatAvailable(item.id, item.available)}${formatShortage(item.id, item.available) ? ` (${formatShortage(item.id, item.available)})` : ""}`).join(" · ")}</span><Link href="/founder/stock" className="btn btn-quiet">Pesan ulang</Link></div>
+              <div className={styles.attention}><span className={`${styles.attnIcon} ${styles.warn}`} aria-hidden><Package size={18} /></span><Link href="/founder/stock"><strong>{lowStock.length} bahan di bawah ambang</strong></Link><span>{lowStock.map((item) => `${item.name} ${formatAvailable(item.id, item.available)}${formatShortage(item.id, item.available) ? ` (${formatShortage(item.id, item.available)})` : ""}`).join(" · ")}</span><Link href="/founder/stock" className="btn btn-quiet">Pesan ulang</Link></div>
             )}
             {lowStock.length <= 2 && lowStock.map((item) => (
-              <div className={styles.attention} key={item.id}><span className={`${styles.attnIcon} ${styles.warn}`} aria-hidden><Package size={20} /></span><Link href="/founder/stock"><strong>{item.name} di bawah ambang</strong></Link><span>{item.available < 0 ? `${formatAvailable(item.id, item.available)} tersedia · ${formatShortage(item.id, item.available)}` : `${formatQuantity(item.id, item.available)} tersedia setelah reservasi`}</span><Link href="/founder/stock" className="btn btn-quiet">Pesan ulang</Link></div>
+              <div className={styles.attention} key={item.id}><span className={`${styles.attnIcon} ${styles.warn}`} aria-hidden><Package size={18} /></span><Link href="/founder/stock"><strong>{item.name} di bawah ambang</strong></Link><span>{item.available < 0 ? `${formatAvailable(item.id, item.available)} tersedia · ${formatShortage(item.id, item.available)}` : `${formatQuantity(item.id, item.available)} tersedia setelah reservasi`}</span><Link href="/founder/stock" className="btn btn-quiet">Pesan ulang</Link></div>
             ))}
             {unpaidReady.map((o) => (
-              <div className={styles.attention} key={o.id}><span className={`${styles.attnIcon} ${styles.danger}`} aria-hidden><Wallet size={20} /></span><Link href="/founder/orders?tab=READY_FOR_HANDOVER"><strong>Pembayaran {o.id}</strong></Link><span>{o.fulfillment === "DELIVERY" ? "Belum lunas: kirim butuh konfirmasi, sisa jadi piutang" : "Jatuh tempo saat serah terima"}</span><span className="status status-danger">{formatRupiah(op.receivable(o))}</span></div>
+              <div className={styles.attention} key={o.id}><span className={`${styles.attnIcon} ${styles.danger}`} aria-hidden><Wallet size={18} /></span><Link href="/founder/orders?tab=READY_FOR_HANDOVER"><strong>Pembayaran {o.id}</strong></Link><span>{o.fulfillment === "DELIVERY" ? "Belum lunas: kirim butuh konfirmasi, sisa jadi piutang" : "Jatuh tempo saat serah terima"}</span><span className="status status-danger">{formatRupiah(op.receivable(o))}</span></div>
             ))}
             {lowStock.length === 0 && unpaidReady.length === 0 && <p className={styles.empty}>Tidak ada yang mendesak.</p>}
           </div>
@@ -71,18 +71,21 @@ export function PackingPanel({ session }: { session: op.State }) {
   };
 
   return (
-    <article className={styles.panel}>
-      <div className={styles.panelHeader}><div><h2>Batch packing berikutnya</h2><p>{date ? `${formatDate(date)} · ${orders.length} pesanan` : "Belum ada pesanan untuk dipacking"}</p></div><Link href="/founder/orders" className={styles.textLink}>Buka pesanan <ArrowRight size={15} /></Link></div>
+    <article className={`${styles.panel} ${styles.slip}`}>
+      <div className={styles.panelHeader}><div><h2>Batch packing berikutnya</h2><p>{date ? `${formatDate(date)} · ${orders.length} pesanan` : "Belum ada pesanan untuk dipacking"}</p></div><Link href="/founder/orders" className={styles.textLink}>Buka pesanan <ArrowRight size={16} /></Link></div>
       {date ? <>
-        <div className={styles.packing}>
-          {products.map((p) => <div key={p.id} className={styles.packItem}><div><strong>{units[p.id]}</strong><span>{p.name} · {p.netGrams}g</span></div><small>{(units[p.id] * p.netGrams).toLocaleString("id-ID")}g bersih</small></div>)}
-        </div>
-        <div className={styles.materials}><span>Kebutuhan bahan baku</span><b>{formatQuantity("raw_cheese", rawCheese)} cheese stick</b></div>
-        <div className={styles.materials}><span>Quality-selection Milieu</span><b>±{formatQuantity("raw_cheese", units.milieu * (products[0].recipe.raw_cheese - products[0].netGrams * 100))} untuk konsumsi pribadi</b></div>
+        <dl className={styles.ledger}>
+          {products.map((p) => <div key={p.id} className={styles.ledgerMain}><dt>{p.name}<small>{p.netGrams}g</small></dt><dd><b>{units[p.id]}</b>pcs<small>{(units[p.id] * p.netGrams).toLocaleString("id-ID")}g bersih</small></dd></div>)}
+        </dl>
+        <div className={styles.perf} aria-hidden="true" />
+        <dl className={styles.ledger}>
+          <div><dt>Kebutuhan bahan baku</dt><dd>{formatQuantity("raw_cheese", rawCheese)} cheese stick</dd></div>
+          <div><dt>Quality-selection Milieu</dt><dd>±{formatQuantity("raw_cheese", units.milieu * (products[0].recipe.raw_cheese - products[0].netGrams * 100))} untuk konsumsi pribadi</dd></div>
+        </dl>
         {cheese.onHand < rawCheese && <p className={styles.hint}>Stok fisik {formatQuantity("raw_cheese", cheese.onHand)} belum cukup untuk batch ini.</p>}
         <button className={`btn btn-primary ${styles.batchButton}`} disabled={pending} onClick={complete}>{pending ? "Memproses..." : `Selesaikan batch · ${orders.length} pesanan`}</button>
         {error && <p role="alert" className={styles.hint}>{error}</p>}
-      </> : <p className={styles.batchDone}><CheckCircle size={18} weight="fill" /> Semua batch selesai.</p>}
+      </> : <p className={styles.batchDone}><CheckCircle size={16} weight="fill" /> Semua batch selesai.</p>}
     </article>
   );
 }

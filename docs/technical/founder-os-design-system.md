@@ -6,7 +6,7 @@
 
 Scope: the Founder OS back office and the founder login. The public storefront keeps its own wine palette and is **not** covered here.
 
-Provenance: designed in the "Founder OS Redesign" Design canvas (Palette C "Cool Slate"), built in phases 1 to 4 (changelog 0.17.0 to 0.20.0) and refined by the reviewer passes (0.20.1), then by reviewer pass 1 and pass 2 with fixes made after pass 2 and verified without a third pass (0.20.3). The 0.20.5 single reviewer pass covered order-card action order and attention icon chips (7/10, synthetic states only). The 0.22.0 UI pass was reviewed on seeded data (pass 1 7/10, pass 2 8.5/10 SHIP); the three small fixes after pass 2 were measured, not re-reviewed. Where this file and the code disagree, the code in `app/src/components/founder.module.css` wins, then fix this file.
+Provenance: the 0.29.0 unslop pass (15 December 2026) reworked the tokens, type, spacing and icons described below and added the packing slip (§7.21). It was checked with the Playwright kit and not reviewed by the reviewer persona. Originally designed in the "Founder OS Redesign" Design canvas (Palette C "Cool Slate"), built in phases 1 to 4 (changelog 0.17.0 to 0.20.0) and refined by the reviewer passes (0.20.1), then by reviewer pass 1 and pass 2 with fixes made after pass 2 and verified without a third pass (0.20.3). The 0.20.5 single reviewer pass covered order-card action order and attention icon chips (7/10, synthetic states only). The 0.22.0 UI pass was reviewed on seeded data (pass 1 7/10, pass 2 8.5/10 SHIP); the three small fixes after pass 2 were measured, not re-reviewed. Where this file and the code disagree, the code in `app/src/components/founder.module.css` wins, then fix this file.
 
 ## 1. Principles
 
@@ -40,13 +40,13 @@ Use the token name, never the hex. Hex values are listed so reviewers can sanity
 | `--sunken` | `#e8ecee` | `#263033` | Tabs track, disabled, bar track, table header |
 | `--ink` | `#161b1d` | `#e6ecee` | Body and heading text |
 | `--muted` | `#5b686d` | `#b4c1c6` | Captions, hints, labels |
-| `--line` | `#dfe4e6` | `#3a484d` | Card and divider borders |
+| `--line` | `rgba(22,27,29,.1)` | `rgba(230,236,238,.12)` | Card and divider hairlines (0.29.0: translucent, no longer a solid hex) |
 | `--control` | `#cfd7da` | `#4a5a60` | Borders of buttons, inputs, pills (slightly stronger than `--line`) |
 | `--chip` | `#e3eaec` | `#34434a` | Active-nav pill, soft chips |
-| `--wine` (primary) | `#1f2a2e` | `#b7cbb8` | Primary buttons, active states, charts. Historical name: it is slate in light and sage in dark |
-| `--on-primary` | `#fafbfb` | `#1f2a2e` | Text on primary |
-| `--primary-hover` | `#161e21` | `#cddccd` | Primary hover |
-| `--wine-text` | `#1f2a2e` | `#b7cbb8` | Emphasised numbers, links |
+| `--wine` (primary, the one accent) | `#3d5a43` | `#b7cbb8` | Primary buttons, active states, charts. Historical name: it is deep sage in light (0.29.0; it was slate) and light sage in dark |
+| `--on-primary` | `#ffffff` | `#1f2a2e` | Text on primary (7.7:1 on the light primary) |
+| `--primary-hover` | `#2f4934` | `#cddccd` | Primary hover |
+| `--wine-text` | `#3d5a43` | `#b7cbb8` | Links, text buttons, the focus ring. Neutral metric figures use `--ink`, not this |
 | `--danger-bg` / `--danger-line` / `--danger-fg` | `#fbe1dd` / `#e9b7b0` / `#a3312d` | `#4a2226` / `#7a3a3f` / `#f4b4ae` | The red family: alert tiles, card errors, the payment attention chip. Canonical since 0.22.0; `--alert-*` is removed |
 | `--side-bg`, `--side-fg`, `--side-fg2`, `--side-mute`, `--side-accent` | slate sidebar, sage accent `#b7cbb8` | darker sidebar `#0e1315` | Sidebar only |
 | `--side-hover`, `--side-active`, `--side-line`, `--side-strong`, `--side-on-accent`, `--side-ring` | white overlays `.07`, `.1`, `.14`; `#ffffff`; `#1f2a2e`; `#b7cbb8` | same | Sidebar hover, active item, dividers, strong text and the sidebar focus ring (0.22.0) |
@@ -55,9 +55,10 @@ Use the token name, never the hex. Hex values are listed so reviewers can sanity
 | `--hover` | `rgba(0,0,0,.05)` | same; nearly invisible on dark | Hover fill for menu links (open, section 11) |
 | `--nav-h`, `--bulk-h` | `68px` / `150px` | same | Mobile bottom nav height; list bottom padding reserved under the mobile bulk bar (0.22.0) |
 | `--shadow`, `--shadow-sm`, `--shadow-md`, `--shadow-menu`, `--shadow-float` | see section 5 | `--shadow` only differs in dark | Elevation (0.22.0) |
+| `--ease`, `--mono` | `cubic-bezier(.22, 1, .36, 1)`; Geist Mono (`--font-mono` from `layout.tsx`) | same | The one easing curve and the mono family (0.29.0) |
 | `--focus-width`, `--focus-offset` | `2px` / `2px` (`globals.css`) | same | Focus ring width and offset; see section 8 |
 | `--bar-neutral` | `#aebcc1` | `#5d6e74` | Stock bars (healthy) |
-| `--chart-1`, `--chart-2`, `--chart-3` | `#1f2a2e`, `#7c8d93`, `#cfd7da` | `#b7cbb8`, `#6d7f86`, `#3d4b50` | Data series, in this order |
+| `--chart-1`, `--chart-2`, `--chart-3` | `#3d5a43`, `#7c8d93`, `#cfd7da` | `#b7cbb8`, `#6d7f86`, `#3d4b50` | Data series, in this order |
 | `--danger-*`, `--safe-*`, `--warn-*`, `--neutral-*` | from `globals.css` | dark variants in `globals.css` | Status chips and inline messages |
 
 Rules:
@@ -69,20 +70,23 @@ Rules:
 ## 4. Typography
 
 - Family: the app sans (`--font-sans`, Geist via `globals.css`). The serif display face is storefront-only; do not use `.display` in Founder.
-- Page title (`.topbar h1`): 22px desktop, 20px mobile, weight 700, tracking -0.02em.
-- Panel title (`h2` in `.panelHeader`): 17px. Card title (`h3`): 14px.
-- Hero and metric value: 32px (27px under 560px), tracking -0.04em, weight 650 to 700. Money in neutral tiles is fluid: `clamp(17px, 16cqi, 32px)` from the tile's own width (`ui/metric-card.module.css`), so full Rupiah fits at 320px. Compact hero value `clamp(16px, 14cqi, 22px)`. Finance hero value `clamp(30px, 12cqi, 52px)`.
+- Weights are 400 and 500, with 600 for names, strong text and the closed-day cell. Never 650 to 800 (0.29.0). Hierarchy comes from size and color.
+- Page title (`.topbar h1`): 24px desktop, 20px mobile, weight 500, no tracking.
+- Panel title (`h2` in `.panelHeader`): 16px. Card title (`h3`): 14px. Small text has no negative tracking. Large figures (32px and up) use at most -.02em.
+- Mono (`--mono`, Geist Mono) is for figures and meta only: order IDs, order meta, the ledger rows, list-row trailing values, tab counts, the money chips on Beranda. Status chips and buttons inside a mono cell stay sans. Card figures stay Geist with `tabular-nums`, because mono is wider and breaks the fluid money sizing.
+- Hero and metric value: 32px (24px under 560px), weight 500, tabular figures. Money in neutral tiles is fluid: `clamp(17px, 15cqi, 32px)` from the tile's own width (`ui/metric-card.module.css`), so full Rupiah fits at 320px. Compact hero value `clamp(16px, 14cqi, 22px)`. Finance hero value `clamp(30px, 12cqi, 52px)`.
 - Body 14px, hint and caption 13px, chip and legend 12px. **Never below 12px.**
 - Numbers in tables, calendars and totals use `font-variant-numeric: tabular-nums`.
 - Money is always `formatRupiah()` (full Rupiah, `lib/domain/catalog.ts`). `shortMoney` (`Rp250 rb`) was deleted in 0.22.0; the Beranda hero shows full Rupiah. Quantities use `formatQuantity()`. Negative stock uses `formatAvailable()` (never below 0) and `formatShortage()` (`Kurang 25 g`). Dates use `formatDateTime()` (`9 Okt, 11.20`; year shown only when it is not the current year) and `formatDate()` in `lib/domain/schedule.ts`. Never hand-format.
 
 ## 5. Shape, spacing, elevation
 
-- Radius: cards `--radius-card` (22px), controls `--radius-control` (14px), inner tiles 16px, order cards 18px, pills and chips 999px. Calendar days 12px.
-- Card padding: `--pad-card` 22px; panels 24px; 14 to 16px on screens under 560px.
-- Gaps: 12 to 14px between tiles, 18px between panels, 8px between buttons, 28px before a section header that follows a panel.
+- Radius (0.29.0): cards and order cards `--radius-card` (16px), controls `--radius-control` (10px), inner tiles 12px, nav rows and tab buttons 8px, pills and chips 999px. Calendar days 10px.
+- Spacing sits on the 4px grid. Card padding: `--pad-card` 20px; panels 24px; 16px under 560px.
+- Gaps: 16px between tiles and between panels, 24px between the stat row and the panels below it, 8px between buttons, 32px before a section header that follows a panel.
+- Motion: one curve (`--ease`). Hover and press 150ms on named properties (color, background-color, border-color, transform). One entrance on load: page content fades and rises 8px over 400ms, with a 50ms step for the first three blocks. Reduced motion turns it off. Nothing animates layout properties.
 - Borders over shadows. Cards use a 1px `--line` border. Shadow rule (0.22.0): use only these tokens, never a literal shadow. `--shadow-menu` for dropdown menus (export and avatar menus), `--shadow-float` for the mobile bulk bar, `--shadow-sm` for the active segmented tab, `--shadow-md` for the order card. `--shadow` is defined in the Founder tokens but no Founder rule uses it.
-- Page container: `.content`, max width 1480px, padding 28px 32px (18px 14px on mobile, extra bottom padding for the fixed nav).
+- Page container: `.content`, max width 1480px, padding 32px 32px 48px (16px on mobile, extra bottom padding for the fixed nav).
 
 ## 6. Layout and responsive rules
 
@@ -124,7 +128,8 @@ Props: `label`, `value`, `hint`, `href`, `variant: "neutral" | "hero"`, `alert`,
 
 - `hero`: dark tile for the single most important number or date on the page. **At most one per row/section.** On finance it is the revenue figure.
 - `neutral`: white tile for supporting numbers.
-- `alert`: red tile for money or items needing attention.
+- `alert`: surface tile with a red border and a red figure, for money or items needing attention (0.29.0: no red fill).
+- Beranda stat row: when a hero tile is present the row is 1.6fr and three 1fr tiles from 1100px, so the hero leads and the others are equal.
 - Always include a `hint` that explains the number. Give it an `href` when a detail page exists.
 
 ### 7.4 `ActionCard` (`ui/action-card.tsx`)
@@ -176,7 +181,7 @@ Muted one-liner ("Tidak ada pesanan di sini.") for empty lists; a green check li
 
 ### 7.14 Icons
 
-Phosphor icons (`@phosphor-icons/react`), 13 to 18px inline, 22 to 24px in nav. Icons support text; they do not replace it. Every icon-only control needs an `aria-label`.
+Phosphor icons (`@phosphor-icons/react`), regular weight only. 16px inline (buttons, chips, links, banners, order meta), 18px in the sidebar and in attention chips, 22px in the mobile bottom nav. The active nav item is shown by its surface or chip, not by a filled icon. Icons support text; they do not replace it. Every icon-only control needs an `aria-label`.
 
 ### 7.15 Attention row (Beranda "Perlu perhatian")
 
@@ -231,6 +236,14 @@ The per-product sales cap for the current batch, shown at the top of Stok above 
 - **Done:** on success, `.batchOk` (`--safe-bg`, `--safe-fg`, 14px bold, `role="status"`) shows "Tersimpan" ("Batch baru dimulai" after a reset) near the buttons. It clears on the next edit of that card's field, and replaces the empty hint while it shows.
 - Habis state: a `--danger-line` card border plus the "Habis" warning chip, as in §7.8. A 320px layout is one column; the card has no fixed widths.
 
+### 7.21 Packing slip and ledger rows (0.29.0)
+
+The one rich moment on Beranda. `PackingPanel` (`packing-panel.tsx`) renders the next batch as a packing slip: a panel with the `.slip` class, then a ledger of the two products (name and net grams on the left, `N pcs` and net weight on the right), a dashed perforation (`.perf`, with a half-circle notch at each edge cut in the canvas color), then a ledger of materials, then the primary button. Content is unchanged from before; only the presentation changed.
+
+- **Ledger row (`.ledger`, a `<dl>`):** label, a dotted leader (`border-bottom: 1px dotted var(--control)` on a `::before` with `order: 1`), then the value. Product rows (`.ledgerMain`) show the count as a 24px mono figure. Under 560px the material rows stack label over value and drop the leader.
+- **Dotted rule:** list rows (`ListRowCard`, `.attention`, `.paymentRow`) separate with `1px dotted var(--control)` instead of a solid hairline. This is the signature detail; do not use it for card borders, table rules or dividers elsewhere.
+- **The perforation sits at the panel edges** through a negative margin equal to the panel padding (24px, 16px under 560px). Change both together.
+
 ## 8. Interaction and accessibility baseline
 
 - Tap targets at least 44 by 44px (including text links and `<summary>`). Exceptions are listed in section 8.1.
@@ -246,6 +259,7 @@ The per-product sales cap for the current batch, shown at the top of Stok above 
 |---|---|---|
 | Desktop invoice table row buttons (1280px and up) | 36px high | Desktop pointer use; the 44px rule applies to the card layout (up to 1279px). Still a Low open item. |
 | Kalender day buttons at 320px | 39px wide, 44px high | Seven columns do not fit 44px in a 320px screen; the height stays 44px. Documented in `founder.module.css` (360px rule). |
+| Desktop sidebar rows (above 900px) | 36px high, 2px apart | Pointer context and the densest part of the app; the sidebar is hidden at 900px and below, where the bottom nav keeps 44px targets. The Playwright audit lists these as small targets. |
 | Mobile bulk-dispatch bar | 102px tall | It holds two 44px targets and their padding; the list reserves space under it so no card is covered. |
 
 ## 9. Information hierarchy per screen type
@@ -280,7 +294,7 @@ Closed in 0.22.0 (removed from this list): stock history timestamps (`formatDate
 
 Open:
 - Invoice action order differs: on order cards the primary renders first; in the invoice table the primary (Tandai Lunas) renders last.
-- Beranda "Batch" panel has an empty lower half at 1440px.
+- Beranda "Batch" panel is shorter than the attention list at 1440px. Panels align to the top (0.29.0), so the space under the slip stays empty when the list is long.
 - Kalender day buttons are 39px at 320px (accepted exception, section 8.1).
 - `--hover` (`rgba(0,0,0,.05)`) is nearly invisible in dark mode.
 - The stretched-link pattern in attention rows (`::after`) may be flagged by the tap-target audit; not checked.

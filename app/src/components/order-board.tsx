@@ -137,9 +137,9 @@ export function OrderBoard({ session, initialTab }: { session: op.State; initial
               <h3>{order.customer.name}</h3>
               <p>{itemsLabel(order)}{order.note ? ` · “${order.note}”` : ""}</p>
               <div className={styles.orderMeta}>
-                <span><MapPin size={13} /> {placeLabel[op.normalizeFulfillment(order.fulfillment)]}</span>
-                <span><Clock size={13} /> {formatDate(order.currentReadyDate, "short")}</span>
-                {order.dispatchedAt && <span><Truck size={13} /> Dikirim</span>}
+                <span><MapPin size={16} /> {placeLabel[op.normalizeFulfillment(order.fulfillment)]}</span>
+                <span><Clock size={16} /> {formatDate(order.currentReadyDate, "short")}</span>
+                {order.dispatchedAt && <span><Truck size={16} /> Dikirim</span>}
               </div>
               {order.referral && <p className={styles.hint}>Referral: {referralLabel[order.referral.source]}{order.referral.name ? ` (${order.referral.name})` : ""}</p>}
               {delivery && order.address && <p className={styles.hint}>{order.address}</p>}

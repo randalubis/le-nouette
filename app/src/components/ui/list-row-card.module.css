@@ -1,8 +1,9 @@
-.row { display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px dotted var(--control); }
 .row:last-child { border-bottom: 0; }
-.row > div:first-child strong { font-size: 14px; }
-.row > div:first-child small { display: block; color: var(--muted); margin-top: 3px; }
-.trailing { font-size: 14px; font-weight: 700; }
+.row > div:first-child strong { font-size: 14px; font-weight: 500; }
+.row > div:first-child small { display: block; color: var(--muted); margin-top: 4px; }
+.trailing { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 500; }
+.trailing :is(button, a, :global(.status)) { font-family: var(--font-sans), sans-serif; }
 
 @media (max-width: 560px) {
   .row { grid-template-columns: 1fr auto; }

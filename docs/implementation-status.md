@@ -10,6 +10,10 @@ Status legend: ✅ BUILT · 🚧 PARTIAL · ⏳ BACKLOG
 
 ## Changelog
 
+### 0.29.0 (15 December 2026)
+
+- **Founder OS unslop pass (shell, Beranda, shared cards):** visual only, no behavior, DB or copy change. Sage becomes the single accent in light mode, type drops to weights 400 to 600 with Geist Mono for figures and meta, spacing and radii move to the 4px grid, icons use one size per role, and the Beranda batch panel becomes a packing slip with dotted-leader ledger rows. See [changelog 0.29.0](./changelog.md) and [design system §7.21](./technical/founder-os-design-system.md#721-packing-slip-and-ledger-rows-0290). **Verified:** `tsc`, lint, 90 unit tests, `npm run build`, `npm run e2e` 28/28; Playwright audit shows 0 contrast failures and no overflow. **Not verified:** a reviewer persona pass. **Open (Low):** `/login` and the invoice wizard keep the slate primary; the 8 desktop sidebar rows are 36px by design (design system §8.1).
+
 ### 0.28.0 (10 December 2026)
 
 - **Batch stock: a sales cap per product for the current batch:** The founder sets a total for Milieu and Grande on Stok. The storefront shows "Sisa N", or "Habis" at 0, and the stepper and the server both stop orders above what is left. When both products reach 0, the store pauses itself and the 0.27.0 sold-out popup shows. There is no auto-reopen; the owner presses "Buka pemesanan". See [changelog 0.28.0](./changelog.md), [inventory-model §10.9](./product/inventory-model.md#109-batch-sales-cap-0280), [storefront-experience §6.2](./product/storefront-experience.md#screen-1--pesan-le-nouette), [ui-requirements §12.4](./technical/ui-requirements.md#124-stok) and [data-model §6.23](./technical/data-model.md#623-batch_stock).

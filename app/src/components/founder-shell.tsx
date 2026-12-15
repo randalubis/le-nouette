@@ -29,8 +29,8 @@ export function FounderShell({ active, title, subtitle, children }: { active: st
     <div className={styles.app}>
       <aside className={styles.sidebar}>
         <Link href="/founder" className={styles.founderBrand}><span className="brand-wordmark">LE NOUETTE</span><small>Founder OS</small></Link>
-        <nav>{nav.map(({ href, label, icon: Icon }) => <Link key={href} href={href} className={active === label ? styles.active : ""}><Icon size={20} weight={active === label ? "fill" : "regular"} /><span>{label}</span></Link>)}</nav>
-        <Link href="/" className={styles.storeLink}><SquaresFour size={19} />Lihat Storefront</Link>
+        <nav>{nav.map(({ href, label, icon: Icon }) => <Link key={href} href={href} className={active === label ? styles.active : ""}><Icon size={18} /><span>{label}</span></Link>)}</nav>
+        <Link href="/" className={styles.storeLink}><SquaresFour size={18} />Lihat Storefront</Link>
         <div className={styles.userCard}><span className={styles.userAvatar}>HS</span><div><strong>Founder</strong><small>Akses penuh</small></div></div>
       </aside>
       <div className={styles.workspace}>
@@ -50,7 +50,7 @@ export function FounderShell({ active, title, subtitle, children }: { active: st
         </header>
         <main className={styles.content}>{children}</main>
       </div>
-      <nav className={styles.mobileNav}>{nav.filter((n) => n.label !== "Pengaturan").map(({ href, label, icon: Icon }) => <Link key={href} href={href} className={active === label ? styles.active : ""}><Icon size={21} weight={active === label ? "fill" : "regular"} /><span>{label}</span></Link>)}</nav>
+      <nav className={styles.mobileNav}>{nav.filter((n) => n.label !== "Pengaturan").map(({ href, label, icon: Icon }) => <Link key={href} href={href} className={active === label ? styles.active : ""}><Icon size={22} /><span>{label}</span></Link>)}</nav>
     </div>
   );
 }

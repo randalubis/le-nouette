@@ -47,7 +47,7 @@ function ReadyToSell({ session }: { session: op.State }) {
       <section className={styles.stockGrid}>
         {ready.map((r) => (
           <article key={r.productId} className={`${styles.stockCard} ${r.expired > 0 ? styles.warn : ""}`}>
-            <div className={styles.stockCardTop}><h3>{r.name}</h3>{r.expired > 0 && <span className="status status-warning"><WarningCircle size={13} /> {r.expired} kedaluwarsa</span>}</div>
+            <div className={styles.stockCardTop}><h3>{r.name}</h3>{r.expired > 0 && <span className="status status-warning"><WarningCircle size={16} /> {r.expired} kedaluwarsa</span>}</div>
             <div className={styles.stockValue}>{r.available} pcs</div>
             <p>siap dijual</p>
             {r.sources.map((s) => (
@@ -116,7 +116,7 @@ function BatchStock({ session }: { session: op.State }) {
           const note = message?.id === p.id ? message : null;
           return (
             <article key={p.id} className={`${styles.stockCard} ${left <= 0 ? styles.warn : ""}`}>
-              <div className={styles.stockCardTop}><h3>{p.name}</h3>{left <= 0 ? <span className="status status-warning"><WarningCircle size={13} /> Habis</span> : <span className="status status-safe">Tersedia</span>}</div>
+              <div className={styles.stockCardTop}><h3>{p.name}</h3>{left <= 0 ? <span className="status status-warning"><WarningCircle size={16} /> Habis</span> : <span className="status status-safe">Tersedia</span>}</div>
               <div className={styles.stockValue}>Sisa {Math.max(left, 0)}</div>
               <p>terjual {sold} dari total {quota}</p>
               <label className={styles.batchField}>
@@ -169,7 +169,7 @@ export function StockBoard({ session }: { session: op.State }) {
           const value = draft[item.id] ?? "";
           return (
             <article key={item.id} className={`${styles.stockCard} ${low ? styles.warn : ""}`}>
-              <div className={styles.stockCardTop}><h3>{item.name}</h3>{low ? <span className="status status-warning"><WarningCircle size={13} /> Rendah</span> : <span className="status status-safe">Aman</span>}</div>
+              <div className={styles.stockCardTop}><h3>{item.name}</h3>{low ? <span className="status status-warning"><WarningCircle size={16} /> Rendah</span> : <span className="status status-safe">Aman</span>}</div>
               <div className={styles.stockValue}>{formatAvailable(item.id, item.available)}</div>
               {item.available < 0 && <p className={styles.shortage}>{formatShortage(item.id, item.available)}</p>}
               <p>tersedia · fisik {formatQuantity(item.id, item.onHand)} · reservasi {formatQuantity(item.id, item.reserved)}</p>
