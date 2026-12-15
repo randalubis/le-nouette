@@ -10,6 +10,10 @@ Status legend: ✅ BUILT · 🚧 PARTIAL · ⏳ BACKLOG
 
 ## Changelog
 
+### 0.30.3 (15 December 2026)
+
+- **Open (High): tabs stall after the Invoice tab is opened first (production only).** `app/src/lib/db/client.ts` now caps the pool at 3 connections per instance with a 10s idle and connect timeout, on top of `max_pipeline: 1`. See [changelog 0.30.3](./changelog.md). **Verified:** locally only (`tsc`, lint, 90 tests, e2e 28/28, headless UAT on a production build, 40-request burst). **Not verified:** production; the cause (pooler exhaustion) is inferred, not proven.
+
 ### 0.30.2 (15 December 2026)
 
 - **Production crash fix, awaiting confirmation (High):** `/founder/invoices` and `/founder/availability` crashed in Drizzle's date mapper and `/founder/stock` and `/founder/finance` timed out, caused by postgres-js pipelining queries through Supabase's transaction pooler. `app/src/lib/db/client.ts` now sets `max_pipeline: 1`. See [changelog 0.30.2](./changelog.md). **Verified:** `tsc`, lint, 90 unit tests, build, `npm run e2e` 28/28 locally. **Not verified:** production; the fault only reproduces through the pooler. If errors continue, switch `DATABASE_URL` to Supabase's session pooler or direct connection.
