@@ -10,17 +10,21 @@ Status legend: ✅ BUILT · 🚧 PARTIAL · ⏳ BACKLOG
 
 ## Changelog
 
+### 0.30.5 (15 December 2026)
+
+- **Production timeouts: database connections moved to the session pooler, awaiting production confirmation (High).** `app/src/lib/db/client.ts` rewrites the production `DATABASE_URL` from Supavisor transaction mode (port 6543) to session mode (port 5432), so each client connection keeps its own backend. Removed `max_pipeline` and the temporary `[db-watch]` diagnostic. Supersedes the open production items under 0.30.2, 0.30.3 and 0.30.4. See [changelog 0.30.5](./changelog.md) and [architecture](./technical/architecture.md). **Verified:** locally only (`tsc`, lint, 90 unit tests, `npm run build`). `npm run e2e` not run, because the local URL is unaffected. **Not verified:** production. Confirm by opening Invoice, Kalender, Stok and Keuangan on the live site and checking Vercel runtime errors. If "max clients reached in session mode" appears, lower `max` or raise the pool size in Supabase.
+
 ### 0.30.4 (15 December 2026)
 
-- **Open (High): production timeouts, cause not found.** Production pages hit "Task timed out after 300 seconds" in bursts, including on 0.30.3. `app/src/app/layout.tsx` and the three route handlers under `/founder/export/*` and `/founder/invoices/[id]/pdf` now set `maxDuration` 30, and `app/src/lib/db/client.ts` has a temporary `[db-watch]` diagnostic to remove after the fix. See [changelog 0.30.4](./changelog.md). **Verified:** locally only (`tsc`, lint, 90 unit tests, `npm run build`, watchdog against `le_nouette_dev`); `npm run e2e` 28/28. **Not verified:** production. A `[db-watch]` line points at the pooler; a timeout with no such line points at the app or the pool queue.
+- **Superseded by 0.30.5 (High): production timeouts, cause not found.** Production pages hit "Task timed out after 300 seconds" in bursts, including on 0.30.3. `app/src/app/layout.tsx` and the three route handlers under `/founder/export/*` and `/founder/invoices/[id]/pdf` now set `maxDuration` 30, and `app/src/lib/db/client.ts` has a temporary `[db-watch]` diagnostic to remove after the fix. See [changelog 0.30.4](./changelog.md). **Verified:** locally only (`tsc`, lint, 90 unit tests, `npm run build`, watchdog against `le_nouette_dev`); `npm run e2e` 28/28. **Not verified:** production. A `[db-watch]` line points at the pooler; a timeout with no such line points at the app or the pool queue.
 
 ### 0.30.3 (15 December 2026)
 
-- **Open (High): tabs stall after the Invoice tab is opened first (production only).** `app/src/lib/db/client.ts` now caps the pool at 3 connections per instance with a 10s idle and connect timeout, on top of `max_pipeline: 1`. See [changelog 0.30.3](./changelog.md). **Verified:** locally only (`tsc`, lint, 90 tests, e2e 28/28, headless UAT on a production build, 40-request burst). **Not verified:** production; the cause (pooler exhaustion) is inferred, not proven.
+- **Superseded by 0.30.5 (High), awaiting production confirmation: tabs stall after the Invoice tab is opened first (production only).** `app/src/lib/db/client.ts` now caps the pool at 3 connections per instance with a 10s idle and connect timeout, on top of `max_pipeline: 1`. See [changelog 0.30.3](./changelog.md). **Verified:** locally only (`tsc`, lint, 90 tests, e2e 28/28, headless UAT on a production build, 40-request burst). **Not verified:** production; the cause (pooler exhaustion) is inferred, not proven.
 
 ### 0.30.2 (15 December 2026)
 
-- **Production crash fix, awaiting confirmation (High):** `/founder/invoices` and `/founder/availability` crashed in Drizzle's date mapper and `/founder/stock` and `/founder/finance` timed out, caused by postgres-js pipelining queries through Supabase's transaction pooler. `app/src/lib/db/client.ts` now sets `max_pipeline: 1`. See [changelog 0.30.2](./changelog.md). **Verified:** `tsc`, lint, 90 unit tests, build, `npm run e2e` 28/28 locally. **Not verified:** production; the fault only reproduces through the pooler. If errors continue, switch `DATABASE_URL` to Supabase's session pooler or direct connection.
+- **Production crash fix, superseded by 0.30.5 (High), awaiting production confirmation:** `/founder/invoices` and `/founder/availability` crashed in Drizzle's date mapper and `/founder/stock` and `/founder/finance` timed out, caused by postgres-js pipelining queries through Supabase's transaction pooler. `app/src/lib/db/client.ts` now sets `max_pipeline: 1`. See [changelog 0.30.2](./changelog.md). **Verified:** `tsc`, lint, 90 unit tests, build, `npm run e2e` 28/28 locally. **Not verified:** production; the fault only reproduces through the pooler. If errors continue, switch `DATABASE_URL` to Supabase's session pooler or direct connection.
 
 ### 0.30.0 (15 December 2026)
 

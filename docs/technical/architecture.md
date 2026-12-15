@@ -56,7 +56,7 @@ No external system is an accounting or inventory source of truth in V1.
 
 **REQUIRED:** Use Supabase PostgreSQL as the managed relational database. Locate the Supabase project as close as practicable to the Vercel function region. Authentication, storage, and the data-access library remain explicit follow-up decisions.
 
-**REQUIRED:** Use Drizzle ORM with a server-side PostgreSQL driver for type-safe queries and transactions. Connect Vercel functions through the Supabase connection pooler using the provider-recommended serverless settings. Keep generated SQL migrations in version control and review them before application. Never use schema push directly against production.
+**REQUIRED:** Use Drizzle ORM with a server-side PostgreSQL driver for type-safe queries and transactions. Connect Vercel functions through the Supabase session pooler (port 5432), not the transaction pooler (port 6543), with a small per-instance pool (`max: 3`). The app rewrites a `:6543` URL to `:5432` in `app/src/lib/db/client.ts` (0.30.5). Trade-off: session mode counts each client connection against the pooler pool size. Keep generated SQL migrations in version control and review them before application. Never use schema push directly against production.
 
 ```text
 Customer browser ─┐
