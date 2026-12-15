@@ -7,7 +7,7 @@ Merged, deduplicated history from the former `le-nouette-product-operating-speci
 ### 0.30.0 — 15 December 2026
 
 - **Per-page loading skeletons:** on a refresh or slow navigation, `/founder/*` used to stream one generic centered card, which looked like the login screen before the real page appeared. Each route now has its own `loading.tsx` that renders the real `FounderShell` (sidebar, title, subtitle, active nav, mobile nav) around placeholder content shaped like that page: stat tiles and panels for Beranda, Stok and Keuangan; a tab bar and order cards for Pesanan; panels for Kalender, Invoice, Buat Invoice, Edit Invoice and Pengaturan. The placeholders pulse slowly, and only when the visitor has not asked for reduced motion. Shared pieces live in `app/src/components/founder-skeleton.tsx`. The skeleton titles must match each page's own `FounderShell` props. No domain, DB or copy change.
-  - **Verified:** `tsc`, lint, 90 unit tests and `npm run build`. Beranda, Pesanan and Keuangan skeletons were captured at 390 and 1440, light and dark, with a temporary 4s delay in each page (reverted, not committed). The other routes' skeletons were not viewed. `npm run e2e` was not re-run.
+  - **Verified:** `tsc`, lint, 90 unit tests and `npm run build`. Beranda, Pesanan and Keuangan skeletons were captured at 390 and 1440, light and dark, with a temporary 4s delay in each page (reverted, not committed). The other routes' skeletons were not viewed. `npm run e2e` 28/28 on `le_nouette_e2e` (mobile and desktop).
 
 ### 0.29.0 — 15 December 2026
 

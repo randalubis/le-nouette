@@ -12,7 +12,7 @@ Status legend: ✅ BUILT · 🚧 PARTIAL · ⏳ BACKLOG
 
 ### 0.30.0 (15 December 2026)
 
-- **Per-page loading skeletons:** every `/founder/*` route, including invoices new and edit, has its own `loading.tsx` that renders the real shell with page-shaped placeholders (`app/src/components/founder-skeleton.tsx`), replacing the single generic card. See [changelog 0.30.0](./changelog.md) and [design system §7.17](./technical/founder-os-design-system.md#717-route-states). **Verified:** `tsc`, lint, 90 unit tests, build; Beranda, Pesanan and Keuangan skeletons viewed at 390 and 1440, light and dark. **Not verified:** the other routes' skeletons were not viewed, `npm run e2e` was not re-run, and no reviewer persona pass ran.
+- **Per-page loading skeletons:** every `/founder/*` route, including invoices new and edit, has its own `loading.tsx` that renders the real shell with page-shaped placeholders (`app/src/components/founder-skeleton.tsx`), replacing the single generic card. See [changelog 0.30.0](./changelog.md) and [design system §7.17](./technical/founder-os-design-system.md#717-route-states). **Verified:** `tsc`, lint, 90 unit tests, build, `npm run e2e` 28/28; Beranda, Pesanan and Keuangan skeletons viewed at 390 and 1440, light and dark. **Not verified:** the other routes' skeletons were not viewed, and no reviewer persona pass ran.
 
 ### 0.29.0 (15 December 2026)
 
