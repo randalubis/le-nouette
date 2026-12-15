@@ -4,6 +4,10 @@
 
 Merged, deduplicated history from the former `le-nouette-product-operating-specification.md` (§18) and `le-nouette-v1-technical-specification.md` (§23), which tracked the same dated decisions from two angles. Entries below combine both perspectives into one line per decision where they described the same change.
 
+### 0.30.1 — 15 December 2026
+
+- **Temporary diagnostic for the production invoice page:** `/founder/invoices` throws `Cannot read properties of undefined (reading 'toISOString')` in production only (Vercel runtime log, since the 0.29.0 deploy). The production `invoices` table matches `schema.ts` and its rows are valid, and the production build renders the page correctly against the local dev database. `listInvoices` in `app/src/lib/db/invoices.ts` now catches that failure, logs the generated SQL, the raw row keys and value types and `issued_at`/`paid_at` (`[listInvoices diag]`), and rethrows. Behavior is otherwise unchanged. To be removed once the cause is found. Related: `/founder/stock` and `/founder/finance` timed out after 300s on 15 December (first timeout seen 23 September); cause unknown.
+
 ### 0.30.0 — 15 December 2026
 
 - **Per-page loading skeletons:** on a refresh or slow navigation, `/founder/*` used to stream one generic centered card, which looked like the login screen before the real page appeared. Each route now has its own `loading.tsx` that renders the real `FounderShell` (sidebar, title, subtitle, active nav, mobile nav) around placeholder content shaped like that page: stat tiles and panels for Beranda, Stok and Keuangan; a tab bar and order cards for Pesanan; panels for Kalender, Invoice, Buat Invoice, Edit Invoice and Pengaturan. The placeholders pulse slowly, and only when the visitor has not asked for reduced motion. Shared pieces live in `app/src/components/founder-skeleton.tsx`. The skeleton titles must match each page's own `FounderShell` props. No domain, DB or copy change.

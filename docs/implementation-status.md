@@ -10,6 +10,10 @@ Status legend: ✅ BUILT · 🚧 PARTIAL · ⏳ BACKLOG
 
 ## Changelog
 
+### 0.30.1 (15 December 2026)
+
+- **Open (High): production `/founder/invoices` crashes** with `reading 'toISOString'` from Drizzle's date mapper; stock and finance also timed out at 300s. A temporary `[listInvoices diag]` log in `listInvoices` (`app/src/lib/db/invoices.ts`) is deployed to capture the raw row shape. **Verified:** `tsc`, lint, 90 unit tests, and the raw-query path against `le_nouette_dev`. **Not verified:** the cause, and the diagnostic's output in production. Remove the diagnostic with the fix.
+
 ### 0.30.0 (15 December 2026)
 
 - **Per-page loading skeletons:** every `/founder/*` route, including invoices new and edit, has its own `loading.tsx` that renders the real shell with page-shaped placeholders (`app/src/components/founder-skeleton.tsx`), replacing the single generic card. See [changelog 0.30.0](./changelog.md) and [design system §7.17](./technical/founder-os-design-system.md#717-route-states). **Verified:** `tsc`, lint, 90 unit tests, build, `npm run e2e` 28/28; Beranda, Pesanan and Keuangan skeletons viewed at 390 and 1440, light and dark. **Not verified:** the other routes' skeletons were not viewed, and no reviewer persona pass ran.
