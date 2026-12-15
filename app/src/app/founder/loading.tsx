@@ -1,14 +1,10 @@
-import styles from "@/components/founder.module.css";
+import { FounderSkeleton, SkelGrid, SkelPanel, SkelTiles } from "@/components/founder-skeleton";
 
 export default function Loading() {
   return (
-    <div className={`${styles.app} ${styles.routeState}`} role="status" aria-busy="true">
-      <div className={`${styles.panel} ${styles.routeCard}`}>
-        <span className="sr-only">Memuat…</span>
-        <div className={styles.skelLine} style={{ width: "40%" }} />
-        <div className={styles.skelBlock} />
-        <div className={styles.skelBlock} />
-      </div>
-    </div>
+    <FounderSkeleton active="Beranda" title="Beranda" subtitle="Ringkasan operasional hari ini">
+      <SkelTiles hero />
+      <SkelGrid><SkelPanel rows={5} /><SkelPanel rows={4} /></SkelGrid>
+    </FounderSkeleton>
   );
 }

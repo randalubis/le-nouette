@@ -203,7 +203,7 @@ A three-column grid row (0.22.0): a 36px icon chip on the left (`.attnIcon`, 12p
 
 - Global `.route-state` (full height, centred, canvas background) and `.route-card` (up to 480px, surface card, card radius) in `globals.css`. Use these for any route-level state; do not add new ones.
 - Used by: `app/not-found.tsx` (styled 404 with links); `app/error.tsx` and `app/founder/error.tsx` (`role="alert"`; they receive `retry`, because Next 16.3.5 passes `retry`, not `reset`); `app/global-error.tsx` (inline styles, because it replaces the root layout).
-- `app/founder/loading.tsx` is a skeleton streamed while `/founder/*` routes load.
+- Every `/founder/*` route has its own `loading.tsx` (0.30.0). It renders `FounderSkeleton` from `components/founder-skeleton.tsx`: the real `FounderShell` plus placeholder tiles, panels, rows and tabs shaped like that page, so a refresh never shows a generic card. Its title, subtitle and `active` must match the page's own `FounderShell` props. Placeholders use `--sunken` on `--surface` and pulse only under `prefers-reduced-motion: no-preference`.
 - These were code-reviewed only. Their rendering is an open item (section 11).
 
 ### 7.18 Pending state

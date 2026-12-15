@@ -10,6 +10,10 @@ Status legend: ✅ BUILT · 🚧 PARTIAL · ⏳ BACKLOG
 
 ## Changelog
 
+### 0.30.0 (15 December 2026)
+
+- **Per-page loading skeletons:** every `/founder/*` route, including invoices new and edit, has its own `loading.tsx` that renders the real shell with page-shaped placeholders (`app/src/components/founder-skeleton.tsx`), replacing the single generic card. See [changelog 0.30.0](./changelog.md) and [design system §7.17](./technical/founder-os-design-system.md#717-route-states). **Verified:** `tsc`, lint, 90 unit tests, build; Beranda, Pesanan and Keuangan skeletons viewed at 390 and 1440, light and dark. **Not verified:** the other routes' skeletons were not viewed, `npm run e2e` was not re-run, and no reviewer persona pass ran.
+
 ### 0.29.0 (15 December 2026)
 
 - **Founder OS unslop pass (shell, Beranda, shared cards):** visual only, no behavior, DB or copy change. Sage becomes the single accent in light mode, type drops to weights 400 to 600 with Geist Mono for figures and meta, spacing and radii move to the 4px grid, icons use one size per role, and the Beranda batch panel becomes a packing slip with dotted-leader ledger rows. See [changelog 0.29.0](./changelog.md) and [design system §7.21](./technical/founder-os-design-system.md#721-packing-slip-and-ledger-rows-0290). **Verified:** `tsc`, lint, 90 unit tests, `npm run build`, `npm run e2e` 28/28; Playwright audit shows 0 contrast failures and no overflow. **Not verified:** a reviewer persona pass. **Open (Low):** `/login` and the invoice wizard keep the slate primary; the 8 desktop sidebar rows are 36px by design (design system §8.1).

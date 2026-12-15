@@ -46,8 +46,20 @@
 .routeCard { width: min(480px,100%); display: grid; gap: 12px; }
 .routeCard h1 { margin: 0; font-size: 20px; }
 .routeCard p { margin: 0; color: var(--muted); }
-.skelLine { height: 14px; border-radius: 7px; background: var(--sunken); }
-.skelBlock { height: 96px; border-radius: var(--radius-card); background: var(--sunken); }
+.skel { display: block; max-width: 100%; border-radius: 7px; background: var(--sunken); }
+.skelStack { display: grid; gap: 24px; }
+.skelTile { min-height: 120px; display: grid; align-content: space-between; gap: 12px; padding: var(--pad-card); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); }
+.skelTile[data-variant="hero"] { min-height: 160px; }
+.skelHead { display: grid; gap: 8px; margin-bottom: 16px; }
+.skelRow { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px dotted var(--control); }
+.skelRow:last-child { border-bottom: 0; }
+.skelStack .dashboardGrid { margin-top: 0; }
+.skelStack .tabs { width: fit-content; max-width: 100%; }
+.skelStack .tabs .skel { background: var(--surface); border-radius: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes skelPulse { 50% { opacity: .55; } }
+  .skelStack .skel { animation: skelPulse 1.6s ease-in-out infinite; }
+}
 .sidebar { position: sticky; top: 0; height: 100dvh; padding: 24px 16px 16px; background: var(--side-bg); color: var(--side-fg); display: flex; flex-direction: column; }
 .founderBrand { padding: 4px 12px 32px; display: grid; gap: 4px; }
 .founderBrand span { font-size: 18px; }
