@@ -1,5 +1,5 @@
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 import * as schema from "../src/lib/db/schema";
 import { diffAndWrite } from "../src/lib/db/diff-and-write";
 import { loadState } from "../src/lib/db/load-state";
@@ -20,29 +20,29 @@ export function assertLocalE2eDb(url = process.env.DATABASE_URL) {
 /** Truncate every app table, then seed baseline: stock received, store OPEN, one marker calendar row. */
 export async function resetDb() {
   assertLocalE2eDb(E2E_URL);
-  const sql = postgres(E2E_URL, { max: 1 });
+  const pool = new Pool({ connectionString: E2E_URL, max: 1 });
   try {
-    await sql.unsafe(`truncate table orders, order_items, payments, movements, reservations, calendar_dates, store_status, audit_events, ready_product_movements, batch_stock restart identity cascade`);
-    const db = drizzle(sql, { schema });
+    await pool.query(`truncate table orders, order_items, payments, movements, reservations, calendar_dates, store_status, audit_events, ready_product_movements, batch_stock restart identity cascade`);
+    const db = drizzle(pool, { schema });
     const stock = [["raw_cheese", 211500], ["jar", 34], ["pouch", 118], ["sticker_square_milieu", 23], ["sticker_square_grande", 23], ["sticker_round", 18], ["jar_seal", 42]] as const;
     const now = new Date();
     let s = stock.reduce((acc, [item, qty]) => op.receiveStock(acc, item, qty, new Date(now.getTime() - 7 * 86_400_000)), op.withQuota(op.emptyState(), 100));
     s = op.setDateStatus(s, MARKER_DATE, "HOLIDAY", now);
     await db.transaction(async (tx) => { await diffAndWrite(tx, await loadState(tx), s); });
-  } finally { await sql.end(); }
+  } finally { await pool.end(); }
 }
 
 /** Set the batch quota of the given products (others keep theirs). Bypasses the sold-below check so tests can force "sold out". */
 export async function setQuota(quota: number, ids: ProductId[]) {
   assertLocalE2eDb(E2E_URL);
-  const sql = postgres(E2E_URL, { max: 1 });
+  const pool = new Pool({ connectionString: E2E_URL, max: 1 });
   try {
-    const db = drizzle(sql, { schema });
+    const db = drizzle(pool, { schema });
     await db.transaction(async (tx) => {
       const s = await loadState(tx);
       const batchStock = { ...s.batchStock };
       for (const id of ids) batchStock[id] = { ...batchStock[id], quota };
       await diffAndWrite(tx, s, { ...s, batchStock });
     });
-  } finally { await sql.end(); }
+  } finally { await pool.end(); }
 }

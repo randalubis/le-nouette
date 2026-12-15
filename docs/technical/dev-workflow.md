@@ -249,7 +249,7 @@ npm run e2e:setup   # create le_nouette_e2e if missing, pgcrypto, apply drizzle/
 npm run e2e         # mobile 390 + desktop 1440, headless Chrome, 1 worker, next dev on :3100
 ```
 
-Each spec file resets the DB in `beforeAll` (truncate all app tables, receive baseline stock, store OPEN, marker date). Founder credentials are throwaway (`e2e@test.local` / `e2e-pass`). Scenario-to-acceptance mapping: [acceptance-tests.md](./acceptance-tests.md). Known behaviour: going offline during order submit shows Next's "This page couldn't load" error page rather than an inline message; the test only asserts no success state.
+Each spec file resets the DB in `beforeAll` (truncate all app tables, receive baseline stock, store OPEN, marker date). The helper `app/e2e/db.ts` (`resetDb`, `setQuota`) uses a node-postgres `Pool` with `max: 1`, so its transactions type-check against the app's `Db` and `Tx` types (0.30.6). Founder credentials are throwaway (`e2e@test.local` / `e2e-pass`). Scenario-to-acceptance mapping: [acceptance-tests.md](./acceptance-tests.md). Known behaviour: going offline during order submit shows Next's "This page couldn't load" error page rather than an inline message; the test only asserts no success state.
 
 ---
 

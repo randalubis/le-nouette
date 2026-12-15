@@ -4,6 +4,16 @@
 
 Merged, deduplicated history from the former `le-nouette-product-operating-specification.md` (§18) and `le-nouette-v1-technical-specification.md` (§23), which tracked the same dated decisions from two angles. Entries below combine both perspectives into one line per decision where they described the same change.
 
+### 0.30.6 — 15 December 2026
+
+- **Production pooler exhaustion fixed by changing the database driver to node-postgres.** After 0.30.5 shipped, the founder reopened the store (PAUSED to OPEN), and the storefront showed "Halaman tidak bisa dimuat". The Vercel log for deployment `dpl_EvKSReQcD5DZassnsxEFeq9TM8fs` (0.31.0), `GET /` at 14:49 UTC, reads `(EMAXCONNSESSION) max clients reached in session mode - max clients are limited to pool_size: 15`. The error came from the orders query in `loadState`. Session mode allows 15 clients in total. Each Vercel instance keeps its sockets open, frozen instances included, so the visitors after the reopening used up all 15. The 0.31.0 storefront redesign changed styles and markup only, with no DB calls, and did not cause this.
+  - **Fix.** `app/src/lib/db/client.ts` now uses `pg` (node-postgres, `^8.23.1`, with `@types/pg` as a dev dependency) through `drizzle-orm/node-postgres`. The connection is back on the transaction pooler, port 6543. `DATABASE_URL` is unchanged, and the 0.30.5 rewrite to port 5432 is removed. The pool uses `max: 3`, `idleTimeoutMillis: 10000` and `connectionTimeoutMillis: 10000`.
+  - **Why node-postgres.** It sends one query at a time per connection, so nothing is pipelined through Supavisor. Pipelining caused the hangs and the wrong-shape rows in 0.30.2 to 0.30.5. postgres-js could not be made safe on this pooler. `max_pipeline: 1` still allows two queries in flight. `max_pipeline: 0` stops postgres-js from calling its `onexecute` hook, which breaks every transaction, because `begin` never gets a connection. node-postgres uses no prepared statements unless a query is named, so it needs no `prepare` option. Drizzle's node-postgres session keeps `timestamptz` and `date` as strings, as before.
+  - **e2e helper.** `app/e2e/db.ts` (`resetDb`, `setQuota`) uses a node-postgres `Pool` with `max: 1`, so its transactions type-check against the app's `Db` and `Tx` types.
+  - **Left for later.** The `postgres` package is still in `package.json`. No app or e2e code imports it now. Removing it is a later cleanup.
+  - **Open, not changed.** The production `DATABASE_URL` has no `sslmode`, so the app talks to the pooler without TLS. This predates 0.30.6. The 0.31.0 e2e run also logs a Next.js warning: `next/image` with `fill` on `/le-nouette/hero.png` sits in a parent with `position: sticky`. Recorded as a Low item in [implementation-status](./implementation-status.md#prioritized-open-follow-ups).
+  - **Verified:** `tsc`, lint, 90 unit tests, `npm run build`, and `npm run e2e` 28/28 on `le_nouette_e2e`. **Not verified:** production, which waits for the deploy. After the deploy, open Invoice, Kalender, Stok and Keuangan on the live site, and check Vercel runtime logs for `EMAXCONNSESSION` and for hangs.
+
 ### 0.31.0 — 15 December 2026
 
 - **Storefront visual redesign (no behavior, DB, domain or i18n change).** The customer storefront gets a new layout and styling. Colors and tokens in `globals.css` are unchanged, and the storefront keeps its wine palette.
